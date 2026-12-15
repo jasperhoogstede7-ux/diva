@@ -42,6 +42,7 @@ button:disabled{cursor:default}
 input::placeholder,textarea::placeholder{color:#8A6B72;opacity:1}
 .seg{display:flex;gap:6px;padding:4px;border-radius:26px;background:var(--soft)}
 .seg button{flex:1;height:44px;border-radius:22px;font-weight:500;font-size:15px;color:#6E5257}
+.seg.vier button{font-size:14px}
 .seg button.on{background:var(--card);color:var(--acc);font-weight:600;box-shadow:0 2px 6px rgba(58,42,46,.08)}
 .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:14px -18px 0;padding:2px 18px}
 .chips.wrapt{flex-wrap:wrap;overflow:visible;margin:0;padding:0}
@@ -345,17 +346,19 @@ function renderGalerij(){
 }
 
 /* ---------- weergave: swipen ---------- */
-let S={fase:"kies",map:"haar",cat:null,lijst:[],i:0,fi:0,wel:[],hist:[]};
+const SMAPS=[["alles","Alles"],...MAPS];
+const swLijst=()=>S.map==="alles"?items.slice():itemsVan(S.map,S.cat);
+let S={fase:"kies",map:"alles",cat:null,lijst:[],i:0,fi:0,wel:[],hist:[]};
 function renderSwipen(){
   const el=$("t-swipen");let h="";
   if(S.fase==="kies"){
-    const mc=catsVan(S.map).filter(c=>itemsVan(S.map,c.id).length);
+    const mc=S.map==="alles"?[]:catsVan(S.map).filter(c=>itemsVan(S.map,c.id).length);
     if(S.cat&&!mc.find(c=>c.id===S.cat))S.cat=null;
-    const n=itemsVan(S.map,S.cat).length;
+    const n=swLijst().length;
     h='<div class="kop"><h1 class="titel">Swipen</h1></div><p class="uitleg">Kies wat je wilt bekijken. Veeg naar rechts als je het mooi vindt, naar links als het niks is. Aan het eind zie je je keuze.</p>'+
-      '<div class="seg">'+MAPS.map(([k,nm])=>'<button type="button" data-act="smap" data-k="'+k+'" class="'+(k===S.map?"on":"")+'" aria-pressed="'+(k===S.map)+'">'+nm+'</button>').join("")+'</div>'+
+      '<div class="seg vier">'+SMAPS.map(([k,nm])=>'<button type="button" data-act="smap" data-k="'+k+'" class="'+(k===S.map?"on":"")+'" aria-pressed="'+(k===S.map)+'">'+nm+'</button>').join("")+'</div>'+
       (mc.length?'<div class="chips" role="group" aria-label="Categorie"><button type="button" class="chip'+(!S.cat?" on":"")+'" data-act="scat" data-id="">Alle</button>'+mc.map(c=>'<button type="button" class="chip'+(S.cat===c.id?" on":"")+'" data-act="scat" data-id="'+esc(c.id)+'">'+esc(c.naam)+'</button>').join("")+'</div>':"")+
-      (n?'<div class="btns"><button type="button" class="knop vol" data-act="sstart">Begin met swipen ('+(n===1?"1 item":n+" items")+')</button></div>':'<div class="leeg"><p>Er staat nog niets in '+esc(mapNaam(S.map))+'. Voeg eerst iets toe in de galerij.</p></div>');
+      (n?'<div class="btns"><button type="button" class="knop vol" data-act="sstart">Begin met swipen ('+(n===1?"1 item":n+" items")+')</button></div>':'<div class="leeg"><p>Er staat nog niets in '+(S.map==="alles"?"je galerij":esc(mapNaam(S.map)))+'. Voeg eerst iets toe in de galerij.</p></div>');
   }else if(S.fase==="stapel"){
     const x=S.lijst[S.i],nx=S.lijst[S.i+1];
     h='<div class="sw-top"><button type="button" class="ghost" data-act="sstop">← Stoppen</button><span>'+(S.i+1)+' / '+S.lijst.length+'</span><button type="button" class="ghost" data-act="sundo"'+(S.hist.length?"":" disabled")+'>Terug</button></div>'+
@@ -364,8 +367,8 @@ function renderSwipen(){
       (x.fotos.length>1?'<p class="klein" style="text-align:center;margin-top:12px">Tik links of rechts op de foto voor de andere foto\'s.</p>':"");
   }else{
     const wel=S.wel.map(id=>items.find(x=>x.id===id)).filter(Boolean);
-    h='<div class="kop"><h1 class="titel">Jouw keuze</h1></div><p class="uitleg">'+(wel.length?"Dit vond je mooi uit "+esc(S.cat?catNaam(S.cat):mapNaam(S.map))+": "+(wel.length===1?"1 van de ":wel.length+" van de ")+S.lijst.length+".":"Je hebt niets naar rechts geveegd.")+'</p>'+
-      (wel.length?'<div class="grid">'+wel.map(x=>tile(x,false)).join("")+'</div>':"")+
+    h='<div class="kop"><h1 class="titel">Jouw keuze</h1></div><p class="uitleg">'+(wel.length?"Dit vond je mooi"+(S.map==="alles"?"":" uit "+esc(S.cat?catNaam(S.cat):mapNaam(S.map)))+": "+(wel.length===1?"1 van de ":wel.length+" van de ")+S.lijst.length+".":"Je hebt niets naar rechts geveegd.")+'</p>'+
+      (wel.length?'<div class="grid">'+wel.map(x=>tile(x,S.map==="alles")).join("")+'</div>':"")+
       '<div class="btns"><button type="button" class="knop" data-act="sopnieuw">Nog een keer</button><button type="button" class="knop zacht" data-act="sanders">Iets anders kiezen</button></div>';
   }
   el.innerHTML=h;hydrate(el);
@@ -377,10 +380,10 @@ function kaart(x,fi,onder){
     (!onder&&x.fotos.length>1?'<div class="bars">'+x.fotos.map((_,i)=>'<i'+(i===fi?' class="on"':"")+'></i>').join("")+'</div>':"")+
     '<span class="ph">'+img(f,"g")+'</span>'+
     (onder?"":'<span class="stempel wel">WEL</span><span class="stempel niet">NIET</span>')+
-    '<div class="kinfo"><b>'+esc(x.naam)+'</b><span>'+esc(catNaam(x.cat)+" · "+fotoTel(x.fotos.length))+'</span></div></div>';
+    '<div class="kinfo"><b>'+esc(x.naam)+'</b><span>'+esc((S.map==="alles"?mapNaam(x.map)+" · ":"")+catNaam(x.cat)+" · "+fotoTel(x.fotos.length))+'</span></div></div>';
 }
 function schud(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function sStart(){S.lijst=schud(itemsVan(S.map,S.cat));S.i=0;S.fi=0;S.wel=[];S.hist=[];S.fase=S.lijst.length?"stapel":"kies";renderSwipen();scrollTo(0,0)}
+function sStart(){S.lijst=schud(swLijst());S.i=0;S.fi=0;S.wel=[];S.hist=[];S.fase=S.lijst.length?"stapel":"kies";renderSwipen();scrollTo(0,0)}
 let swBezig=false;
 function sKies(wel){
   const k=$("kaart");if(!k||swBezig)return;swBezig=true;
