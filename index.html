@@ -123,7 +123,12 @@ nav.tabs button.on{color:var(--acc);font-weight:700}
 .kaart{position:absolute;inset:0;border-radius:28px;overflow:hidden;background:#EFC9C9;box-shadow:var(--sh2);touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .28s ease;will-change:transform}
 .kaart.onder{transform:scale(.94) translateY(14px);box-shadow:var(--sh)}
 .kaart .ph{position:absolute;inset:0;aspect-ratio:auto;border-radius:0;background:transparent}
-.kaart img{pointer-events:none}
+.kaart img,.kaart video{pointer-events:none}
+.ph video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .25s;background:transparent}
+.ph video.ok{opacity:1}
+.badge{position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:15px;background:rgba(255,255,255,.92);color:var(--acc);display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.fk .badge{top:auto;bottom:6px;right:6px;width:26px;height:26px}
+.voortgang{font-size:13px;color:var(--acc2);text-align:center;padding:0 6px;line-height:1.3}
 .bars{position:absolute;top:12px;left:14px;right:14px;display:flex;gap:4px;z-index:2}
 .bars i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.55)}
 .bars i.on{background:#fff}
@@ -256,7 +261,7 @@ nav.tabs button.on{color:var(--acc);font-weight:700}
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true"></div>
 <p class="status" id="status" hidden role="status"></p>
 
-<input type="file" id="in-foto" class="vh" accept="image/*" multiple tabindex="-1" aria-hidden="true">
+<input type="file" id="in-foto" class="vh" accept="image/*,video/*" multiple tabindex="-1" aria-hidden="true">
 
 <script>
 {
@@ -284,7 +289,7 @@ function setLocal(L,o){const i=L.findIndex(x=>x.id===o.id);if(i<0)L.push(o);else
 /* ---------- foto's laden ---------- */
 const urls=new Map(),laden=new Map();
 const fotoPad=(fid,s)=>"fotos/"+fid+"-"+s+".bin";
-function fotoUrl(fid,s){
+function fotoUrl(fid,s,type){
   const k=fid+s;if(urls.has(k))return Promise.resolve(urls.get(k));
   if(!laden.has(k))laden.set(k,(async()=>{
     let ct=await idbGet("f:"+k);
@@ -294,7 +299,7 @@ function fotoUrl(fid,s){
       ct=await r.arrayBuffer();idbSet("f:"+k,ct);
     }
     const pt=await openBytes(ct);
-    const u=URL.createObjectURL(new Blob([pt],{type:"image/jpeg"}));urls.set(k,u);return u;
+    const u=URL.createObjectURL(new Blob([pt],{type:type||"image/jpeg"}));urls.set(k,u);return u;
   })().finally(()=>laden.delete(k)));
   return laden.get(k);
 }
@@ -311,13 +316,30 @@ function hydrate(root){
     const k=i.dataset.f+i.dataset.s;
     if(urls.has(k))zet(i,urls.get(k));else if(io)io.observe(i);else vul(i);
   });
+  root.querySelectorAll("video[data-v]").forEach(v=>{if(vio)vio.observe(v);else laadVideo(v)});
 }
 const img=(fid,s)=>fid?'<img alt="" data-f="'+esc(fid)+'" data-s="'+s+'">':"";
+const isVid=(x,fid)=>!!(x&&x.vid&&x.vid[fid]);
+const BADGE='<span class="badge" aria-label="Video"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l14 8-14 8z"></path></svg></span>';
+const mini=(x,fid)=>fid?img(fid,"k")+(isVid(x,fid)?BADGE:""):"";
+function groot(x,fid,controls){
+  if(!fid)return "";if(!isVid(x,fid))return img(fid,"g");
+  return img(fid,"k")+'<video muted playsinline loop preload="none" disablepictureinpicture'+(controls?" controls":"")+' data-v="'+esc(fid)+'" data-m="'+esc(x.vid[fid])+'"></video>';
+}
+function mediaTel(x){const v=x.fotos.filter(f=>isVid(x,f)).length,f=x.fotos.length-v;return [f?(f===1?"1 foto":f+" foto's"):"",v?(v===1?"1 video":v+" video's"):""].filter(Boolean).join(" · ")||"geen foto's"}
+const mediaPaden=(x,fid)=>[fotoPad(fid,"k"),fotoPad(fid,isVid(x,fid)?"v":"g")];
+function laadVideo(v){
+  if(v.dataset.laden){v.play().catch(()=>{});return}
+  v.dataset.laden="1";
+  v.addEventListener("playing",()=>v.classList.add("ok"));
+  fotoUrl(v.dataset.v,"v",v.dataset.m).then(u=>{v.src=u;v.play().catch(()=>{})}).catch(()=>v.closest(".ph")?.classList.add("fout"));
+}
+const vio="IntersectionObserver" in window?new IntersectionObserver(es=>{for(const e of es){if(e.isIntersecting&&e.intersectionRatio>=.5)laadVideo(e.target);else e.target.pause()}},{threshold:[0,.5]}):null;
 
 /* ---------- weergave: galerij ---------- */
 function tile(x,metMap){
-  const sub=(metMap?mapNaam(x.map)+" · ":"")+catNaam(x.cat)+" · "+fotoTel(x.fotos.length);
-  return '<button type="button" class="tile" data-act="item" data-id="'+esc(x.id)+'"><span class="ph">'+img(x.fotos[0],"k")+'</span><span class="tn">'+esc(x.naam)+'</span><span class="ts">'+esc(sub)+'</span></button>';
+  const sub=(metMap?mapNaam(x.map)+" · ":"")+catNaam(x.cat)+" · "+mediaTel(x);
+  return '<button type="button" class="tile" data-act="item" data-id="'+esc(x.id)+'"><span class="ph">'+mini(x,x.fotos[0])+'</span><span class="tn">'+esc(x.naam)+'</span><span class="ts">'+esc(sub)+'</span></button>';
 }
 function renderGalerij(){
   const zoek=q.trim().toLowerCase();
@@ -378,9 +400,9 @@ function kaart(x,fi,onder){
   const f=x.fotos[fi]||x.fotos[0];
   return '<div class="kaart'+(onder?" onder":"")+'"'+(onder?' aria-hidden="true"':' id="kaart"')+'>'+
     (!onder&&x.fotos.length>1?'<div class="bars">'+x.fotos.map((_,i)=>'<i'+(i===fi?' class="on"':"")+'></i>').join("")+'</div>':"")+
-    '<span class="ph">'+img(f,"g")+'</span>'+
+    '<span class="ph">'+(onder?img(f,"k"):groot(x,f,false))+'</span>'+
     (onder?"":'<span class="stempel wel">WEL</span><span class="stempel niet">NIET</span>')+
-    '<div class="kinfo"><b>'+esc(x.naam)+'</b><span>'+esc((S.map==="alles"?mapNaam(x.map)+" · ":"")+catNaam(x.cat)+" · "+fotoTel(x.fotos.length))+'</span></div></div>';
+    '<div class="kinfo"><b>'+esc(x.naam)+'</b><span>'+esc((S.map==="alles"?mapNaam(x.map)+" · ":"")+catNaam(x.cat)+" · "+mediaTel(x))+'</span></div></div>';
 }
 function schud(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function sStart(){S.lijst=schud(swLijst());S.i=0;S.fi=0;S.wel=[];S.hist=[];S.fase=S.lijst.length?"stapel":"kies";renderSwipen();scrollTo(0,0)}
@@ -422,7 +444,7 @@ function renderLooks(){
   const L2=looks.slice().sort((a,b)=>(b.gemaakt||0)-(a.gemaakt||0));
   el.innerHTML='<div class="kop"><h1 class="titel">Looks</h1><button type="button" class="rond" data-act="lnieuw" aria-label="Nieuwe look"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button></div>'+
     '<p class="uitleg">Stel een complete look samen: kies per rij een haarstijl, make-up en accessoire door opzij te vegen, en bewaar de combinatie.</p>'+
-    (L2.length?'<div class="looks">'+L2.map(x=>'<button type="button" class="look" data-act="look" data-id="'+esc(x.id)+'"><span class="lfotos">'+MAPS.map(([k])=>{const it=items.find(i=>i.id===x[k]);return it?'<span class="ph">'+img(it.fotos[0],"k")+'</span>':'<span class="ph geen"></span>'}).join("")+'</span><span class="tn">'+esc(x.naam)+'</span></button>').join("")+'</div>':
+    (L2.length?'<div class="looks">'+L2.map(x=>'<button type="button" class="look" data-act="look" data-id="'+esc(x.id)+'"><span class="lfotos">'+MAPS.map(([k])=>{const it=items.find(i=>i.id===x[k]);return it?'<span class="ph">'+mini(it,it.fotos[0])+'</span>':'<span class="ph geen"></span>'}).join("")+'</span><span class="tn">'+esc(x.naam)+'</span></button>').join("")+'</div>':
       '<div class="leeg"><p>Je hebt nog geen looks.</p><p><button type="button" class="knop" data-act="lnieuw">Eerste look samenstellen</button></p></div>');
   hydrate(el);
 }
@@ -464,9 +486,9 @@ function shItem(id){
   const f=()=>{
     const x=items.find(i=>i.id===id);if(!x)return '<div class="sh-top"><button type="button" class="ghost" data-act="terug">← Terug</button><span></span><span></span></div><div class="sh-in"><p class="leeg">Dit item bestaat niet meer.</p></div>';
     return '<div class="sh-top"><button type="button" class="ghost" data-act="terug">← Terug</button><h2>'+esc(mapNaam(x.map))+'</h2><button type="button" class="ghost" data-act="dwijzig" data-id="'+esc(x.id)+'">Wijzig</button></div>'+
-    '<div class="sh-in"><div class="car" id="car">'+(x.fotos.length?x.fotos.map(fid=>'<span class="ph">'+img(fid,"g")+'</span>').join(""):'<span class="ph"></span>')+'</div>'+
+    '<div class="sh-in"><div class="car" id="car">'+(x.fotos.length?x.fotos.map(fid=>'<span class="ph">'+groot(x,fid,true)+'</span>').join(""):'<span class="ph"></span>')+'</div>'+
     (x.fotos.length>1?'<div class="dots" id="cdots">'+x.fotos.map((_,i)=>'<i'+(i?"":' class="on"')+'></i>').join("")+'</div>':"")+
-    '<h2 class="titel det-titel">'+esc(x.naam)+'</h2><p class="meta">'+esc(catNaam(x.cat)+" · "+fotoTel(x.fotos.length))+'</p>'+
+    '<h2 class="titel det-titel">'+esc(x.naam)+'</h2><p class="meta">'+esc(catNaam(x.cat)+" · "+mediaTel(x))+'</p>'+
     (x.notitie?'<p class="notitie">'+esc(x.notitie)+'</p>':"")+
     '<div class="btns"><button type="button" class="knop zacht" data-act="dwijzig" data-id="'+esc(x.id)+'">Wijzigen</button><button type="button" class="ghost rood" data-act="ddel" data-id="'+esc(x.id)+'">'+(delArm===x.id?"Tik nog een keer om te verwijderen":"Verwijderen")+'</button></div></div>';
   };
@@ -476,20 +498,20 @@ function shItem(id){
 /* toevoegen / wijzigen */
 let F=null;
 function startForm(x){
-  F=x?{id:x.id,map:x.map,cat:x.cat,naam:x.naam,notitie:x.notitie||"",fotos:x.fotos.map(fid=>({fid})),nieuweCat:false,catNaam:"",bezig:0,fout:""}
+  F=x?{id:x.id,map:x.map,cat:x.cat,naam:x.naam,notitie:x.notitie||"",fotos:x.fotos.map(fid=>({fid,mime:(x.vid&&x.vid[fid])||null})),nieuweCat:false,catNaam:"",bezig:0,fout:""}
      :{id:null,map:gMap,cat:gCat||(catsVan(gMap).length===1?catsVan(gMap)[0].id:null),naam:"",notitie:"",fotos:[],nieuweCat:!catsVan(gMap).length,catNaam:"",bezig:0,fout:""};
   openSheet(shForm);
 }
 function shForm(){
-  const mc=catsVan(F.map);
+  const mc=catsVan(F.map),fv={vid:Object.fromEntries(F.fotos.filter(f=>f.mime).map(f=>[f.fid,f.mime]))};
   return '<div class="sh-top"><button type="button" class="ghost" data-act="terug">Annuleer</button><h2>'+(F.id?"Wijzigen":"Toevoegen")+'</h2><span></span></div><div class="sh-in">'+
   '<span class="lbl" style="margin-top:8px">1. Waar hoort het bij?</span><div class="seg">'+MAPS.map(([k,n])=>'<button type="button" data-act="fmap" data-k="'+k+'" class="'+(k===F.map?"on":"")+'" aria-pressed="'+(k===F.map)+'">'+n+'</button>').join("")+'</div>'+
   '<span class="lbl">2. Kies een categorie</span><div class="chips wrapt" role="group" aria-label="Categorie">'+mc.map(c=>'<button type="button" class="chip'+(F.cat===c.id?" on":"")+'" data-act="fcat" data-id="'+esc(c.id)+'" aria-pressed="'+(F.cat===c.id)+'">'+esc(c.naam)+'</button>').join("")+(F.nieuweCat?"":'<button type="button" class="chip nieuw" data-act="fnieuwcat">+ Nieuwe categorie</button>')+'</div>'+
   (F.nieuweCat?'<form class="rij" id="f-fcat" autocomplete="off"><input class="veld" id="in-fcat" maxlength="40" placeholder="Naam van de nieuwe categorie" value="'+esc(F.catNaam)+'" aria-label="Naam van de nieuwe categorie"><button type="submit" class="knop">Maak</button>'+(mc.length?'<button type="button" class="ghost" data-act="fcatannuleer">Annuleer</button>':"")+'</form>':"")+
-  '<fieldset id="f-rest"'+(F.cat?"":" disabled")+'>'+(F.cat?"":'<p class="hint">Kies of maak eerst een categorie. Daarna kun je de naam en foto\'s toevoegen.</p>')+
+  '<fieldset id="f-rest"'+(F.cat?"":" disabled")+'>'+(F.cat?"":'<p class="hint">Kies of maak eerst een categorie. Daarna kun je de naam en foto\'s of video\'s toevoegen.</p>')+
   '<label class="lbl" for="in-naam">3. Naam</label><input class="veld" id="in-naam" maxlength="80" value="'+esc(F.naam)+'" placeholder="'+({haar:"Bijvoorbeeld: losse krullen",makeup:"Bijvoorbeeld: smokey eyes",acc:"Bijvoorbeeld: gouden oorringen"}[F.map])+'">'+
-  '<span class="lbl">4. Foto\'s</span><div class="fotos">'+F.fotos.map(f=>'<div class="fk"><span class="ph">'+img(f.fid,"k")+'</span><button type="button" data-act="fdel" data-fid="'+esc(f.fid)+'" aria-label="Foto weghalen">'+ICON.klein_x+'</button></div>').join("")+
-    '<button type="button" class="fadd" data-act="fkies">'+(F.bezig?"Bezig…":'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Foto\'s kiezen')+'</button></div>'+
+  '<span class="lbl">4. Foto\'s en video\'s</span><div class="fotos">'+F.fotos.map(f=>'<div class="fk"><span class="ph">'+mini(fv,f.fid)+'</span><button type="button" data-act="fdel" data-fid="'+esc(f.fid)+'" aria-label="'+(f.mime?"Video":"Foto")+' weghalen">'+ICON.klein_x+'</button></div>').join("")+
+    '<button type="button" class="fadd" data-act="fkies">'+(F.bezig?'<span class="voortgang" id="f-voortgang">'+esc(F.voortgang||"Bezig…")+'</span>':'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Foto\'s of video\'s kiezen')+'</button></div>'+(F.bezig&&F.videoBezig?'<p class="hint">Houd Diva open en je scherm aan terwijl de video kleiner wordt gemaakt. Dat duurt ongeveer even lang als de video zelf.</p>':"")+
   '<label class="lbl" for="in-not">5. Notitie <span>(hoeft niet)</span></label><textarea class="veld" id="in-not" maxlength="2000" placeholder="Bijvoorbeeld welke producten je gebruikt">'+esc(F.notitie)+'</textarea>'+
   '<p class="err" id="f-err">'+esc(F.fout)+'</p><button type="button" class="knop vol" data-act="fsave"'+(F.bezig?" disabled":"")+'>Opslaan</button></fieldset></div>';
 }
@@ -506,27 +528,94 @@ async function verklein(file,max,q){
     return b;
   }finally{URL.revokeObjectURL(url)}
 }
+async function verkleinVideo(file,meld){
+  const fout=m=>Object.assign(new Error(m),{melding:m});
+  const MIME=["video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm"].find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m));
+  if(!MIME)throw fout("Deze browser kan geen video's verkleinen. Gebruik Safari op de iPhone.");
+  const url=URL.createObjectURL(file);
+  const v=document.createElement("video");
+  v.muted=true;v.playsInline=true;v.setAttribute("playsinline","");v.preload="auto";
+  v.style.cssText="position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none";
+  document.body.appendChild(v);
+  const wacht=(el,ev)=>new Promise((res,rej)=>{const ok=()=>{el.removeEventListener("error",nee);res()},nee=()=>{el.removeEventListener(ev,ok);rej(fout("Deze video kon niet gelezen worden."))};el.addEventListener(ev,ok,{once:true});el.addEventListener("error",nee,{once:true})});
+  let pauze=null;
+  try{
+    v.src=url;await wacht(v,"loadedmetadata");
+    if(!isFinite(v.duration)){v.currentTime=1e7;await Promise.race([wacht(v,"seeked"),new Promise(r=>setTimeout(r,4000))]);v.currentTime=0;await Promise.race([wacht(v,"seeked"),new Promise(r=>setTimeout(r,2000))])}
+    const dur=v.duration;
+    if(!isFinite(dur)||dur<=0)throw fout("Deze video kon niet gelezen worden.");
+    if(dur>125)throw fout("Deze video is langer dan 2 minuten. Knip hem eerst korter.");
+    const vw=v.videoWidth,vh=v.videoHeight,s=Math.min(1,960/Math.max(vw,vh));
+    const w=Math.max(2,Math.round(vw*s/2)*2),h=Math.max(2,Math.round(vh*s/2)*2);
+    const c=document.createElement("canvas");c.width=w;c.height=h;const cx=c.getContext("2d");
+    // voorbeeldplaatje
+    v.currentTime=Math.min(.5,dur/3);await wacht(v,"seeked");
+    const ts=Math.min(1,520/Math.max(w,h)),tc=document.createElement("canvas");tc.width=Math.round(w*ts);tc.height=Math.round(h*ts);
+    tc.getContext("2d").drawImage(v,0,0,tc.width,tc.height);
+    const thumb=await new Promise((res,rej)=>tc.toBlob(x=>x?res(x):rej(fout("Deze video kon niet gelezen worden.")),"image/jpeg",.8));
+    // opnieuw opnemen op kleiner formaat, zonder geluid
+    v.currentTime=0;await wacht(v,"seeked");
+    cx.drawImage(v,0,0,w,h);
+    const stream=c.captureStream(30);
+    const rec=new MediaRecorder(stream,{mimeType:MIME,videoBitsPerSecond:1200000});
+    const delen=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)delen.push(e.data)};
+    const gestopt=new Promise(r=>rec.onstop=r);
+    let klaar=false;
+    const teken=()=>{if(klaar)return;cx.drawImage(v,0,0,w,h);meld(Math.min(1,v.currentTime/dur));if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(teken);else requestAnimationFrame(teken)};
+    pauze=()=>{if(document.hidden){v.pause();if(rec.state==="recording")rec.pause()}else{if(rec.state==="paused")rec.resume();if(!klaar)v.play().catch(()=>{})}};
+    document.addEventListener("visibilitychange",pauze);
+    const einde=new Promise(r=>v.addEventListener("ended",r,{once:true}));
+    rec.start(1000);
+    await v.play();
+    teken();
+    await einde;klaar=true;meld(1);
+    rec.stop();await gestopt;
+    stream.getTracks().forEach(t=>t.stop());
+    const type=MIME.split(";")[0],video=new Blob(delen,{type});
+    if(!video.size)throw fout("Het verkleinen van de video lukte niet.");
+    if(video.size>60e6)throw fout("Deze video is te groot geworden. Probeer een kortere.");
+    return {thumb,video,mime:type};
+  }finally{
+    if(pauze)document.removeEventListener("visibilitychange",pauze);
+    v.pause();v.removeAttribute("src");v.load();v.remove();URL.revokeObjectURL(url);
+  }
+}
 $("in-foto").addEventListener("change",async e=>{
   const files=[...e.target.files];e.target.value="";if(!F||!files.length)return;
-  F.bezig++;F.fout="";herteken();let mis=0;
+  const mijnF=F,open=()=>F===mijnF&&stapel[stapel.length-1]===shForm;
+  F.bezig++;F.fout="";F.voortgang="Bezig…";herteken();let mis=0;const fouten=[];
   for(const file of files){
+    if(F!==mijnF)break;
+    const isVideo=/^video\//.test(file.type)||/\.(mov|mp4|m4v|webm)$/i.test(file.name);
     try{
-      const k=await verklein(file,520,.8),g=await verklein(file,1600,.85);
-      const fid=newId();urls.set(fid+"k",URL.createObjectURL(k));urls.set(fid+"g",URL.createObjectURL(g));
-      F.fotos.push({fid,nieuw:{k:new Uint8Array(await k.arrayBuffer()),g:new Uint8Array(await g.arrayBuffer())}});
-      if(stapel[stapel.length-1]===shForm)herteken();
-    }catch(x){mis++}
+      const fid=newId();
+      if(isVideo){
+        F.videoBezig=true;F.voortgang="Video verkleinen…";if(open())herteken();
+        const r=await verkleinVideo(file,p=>{if(F!==mijnF)return;F.voortgang="Video verkleinen: "+Math.round(p*100)+"%";const el=$("f-voortgang");if(el&&open())el.textContent=F.voortgang});
+        urls.set(fid+"k",URL.createObjectURL(r.thumb));urls.set(fid+"v",URL.createObjectURL(r.video));
+        mijnF.fotos.push({fid,mime:r.mime,nieuw:{k:new Uint8Array(await r.thumb.arrayBuffer()),v:new Uint8Array(await r.video.arrayBuffer())}});
+        F.videoBezig=false;
+      }else{
+        const k=await verklein(file,520,.8),g=await verklein(file,1600,.85);
+        urls.set(fid+"k",URL.createObjectURL(k));urls.set(fid+"g",URL.createObjectURL(g));
+        mijnF.fotos.push({fid,nieuw:{k:new Uint8Array(await k.arrayBuffer()),g:new Uint8Array(await g.arrayBuffer())}});
+      }
+      F.voortgang="Bezig…";if(open())herteken();
+    }catch(x){mijnF.videoBezig=false;mis++;if(x&&x.melding)fouten.push(x.melding)}
   }
-  F.bezig--;if(mis)F.fout=(mis===1?"1 foto kon":mis+" foto's konden")+" niet gelezen worden.";
-  if(stapel[stapel.length-1]===shForm)herteken();
+  mijnF.bezig--;
+  if(mis)mijnF.fout=fouten.length?fouten.join(" "):(mis===1?"1 bestand kon":mis+" bestanden konden")+" niet gelezen worden.";
+  if(open())herteken();
 });
 async function fSave(){
   F.naam=$("in-naam").value.trim();F.notitie=$("in-not").value.trim();
   if(!F.cat){F.fout="Kies eerst een categorie.";return herteken()}
   if(!F.naam){F.fout="Geef het een naam.";herteken();$("in-naam").focus();return}
-  if(!F.fotos.length){F.fout="Voeg minstens één foto toe.";return herteken()}
+  if(F.bezig){F.fout="Wacht even tot alles verwerkt is.";return herteken()}
+  if(!F.fotos.length){F.fout="Voeg minstens één foto of video toe.";return herteken()}
   const oud=F.id&&items.find(i=>i.id===F.id);
   const o={id:F.id||newId(),map:F.map,cat:F.cat,naam:F.naam,notitie:F.notitie,fotos:F.fotos.map(f=>f.fid),gemaakt:oud?.gemaakt||Date.now()};
+  const vids=F.fotos.filter(f=>f.mime);if(vids.length)o.vid=Object.fromEntries(vids.map(f=>[f.fid,f.mime]));
   if(oud)o.gewijzigd=Date.now();
   const nieuw=F.fotos.filter(f=>f.nieuw);
   const weg=oud?oud.fotos.filter(fid=>!o.fotos.includes(fid)):[];
@@ -536,8 +625,8 @@ async function fSave(){
   render();toonTab(oud?tab:"galerij");
   try{
     const files=[];
-    for(const f of nieuw)for(const s of ["k","g"]){const ct=await sealBytes(f.nieuw[s]);files.push({path:fotoPad(f.fid,s),bytes:ct});idbSet("f:"+f.fid+s,ct.buffer)}
-    await bewaar("items",o,files,weg.flatMap(fid=>[fotoPad(fid,"k"),fotoPad(fid,"g")]),nieuw.length?"Foto's opslaan…":"Opslaan…");
+    for(const f of nieuw)for(const s of (f.mime?["k","v"]:["k","g"])){const ct=await sealBytes(f.nieuw[s]);files.push({path:fotoPad(f.fid,s),bytes:ct});idbSet("f:"+f.fid+s,ct.buffer)}
+    await bewaar("items",o,files,weg.flatMap(fid=>mediaPaden(oud,fid)),nieuw.length?(nieuw.some(f=>f.mime)?"Video opslaan…":"Foto's opslaan…"):"Opslaan…");
   }catch(e){}
 }
 
@@ -555,7 +644,7 @@ function shLook(id){
     const x=looks.find(l=>l.id===id);if(!x)return '<div class="sh-top"><button type="button" class="ghost" data-act="terug">← Terug</button><span></span><span></span></div><div class="sh-in"><p class="leeg">Deze look bestaat niet meer.</p></div>';
     return '<div class="sh-top"><button type="button" class="ghost" data-act="terug">← Terug</button><h2>Look</h2><button type="button" class="ghost" data-act="lwijzig" data-id="'+esc(x.id)+'">Wijzig</button></div><div class="sh-in">'+
       '<h2 class="titel">'+esc(x.naam)+'</h2><div class="lview">'+MAPS.map(([k,n])=>{const it=items.find(i=>i.id===x[k]);
-        return '<div><p class="lbl">'+n+'</p>'+(it?'<button type="button" class="tile" style="width:100%" data-act="item" data-id="'+esc(it.id)+'"><span class="ph">'+img(it.fotos[0],"g")+'</span><span class="tn">'+esc(it.naam)+'</span></button>':'<span class="ph geen">'+(x[k]?"Verwijderd":"Geen")+'</span>')+'</div>'}).join("")+'</div>'+
+        return '<div><p class="lbl">'+n+'</p>'+(it?'<button type="button" class="tile" style="width:100%" data-act="item" data-id="'+esc(it.id)+'"><span class="ph">'+groot(it,it.fotos[0],false)+'</span><span class="tn">'+esc(it.naam)+'</span></button>':'<span class="ph geen">'+(x[k]?"Verwijderd":"Geen")+'</span>')+'</div>'}).join("")+'</div>'+
       '<div class="btns"><button type="button" class="knop zacht" data-act="lwijzig" data-id="'+esc(x.id)+'">Wijzigen</button><button type="button" class="ghost rood" data-act="ldel" data-id="'+esc(x.id)+'">'+(delArm===x.id?"Tik nog een keer om te verwijderen":"Verwijderen")+'</button></div></div>';
   };
 }
@@ -576,7 +665,7 @@ function shLookMaak(){
       const mc=LM.beperk?[]:catsVan(k),lijst=itemsVan(k,LM.filt[k]||null).filter(it=>!LM.beperk||LM.beperk.includes(it.id));
       if(LM.sel[k]&&!lijst.find(i=>i.id===LM.sel[k])){const it=items.find(i=>i.id===LM.sel[k]);if(it)lijst.unshift(it)}
       return '<div class="lrij"><div class="lkop"><span class="lbl">'+n+'</span>'+(mc.length>1?'<select data-lf="'+k+'" aria-label="Categorie '+n+'"><option value="">Alle categorieën</option>'+mc.map(c=>'<option value="'+esc(c.id)+'"'+(LM.filt[k]===c.id?" selected":"")+'>'+esc(c.naam)+'</option>').join("")+'</select>':"")+'</div>'+
-      (LM.beperk&&!lijst.length?'<p class="lgeen">Je hebt geen '+n.toLowerCase()+' naar rechts geveegd.</p>':items.some(i=>i.map===k)?'<div class="lcar" data-lc="'+k+'">'+lijst.map(it=>'<button type="button" class="lsl" data-act="lsl" data-id="'+esc(it.id)+'"><span class="ph">'+img(it.fotos[0],"k")+'</span><span class="tn">'+esc(it.naam)+'</span></button>').join("")+'<button type="button" class="lsl geen" data-act="lsl" data-id=""><span class="ph">Geen</span><span class="tn">&nbsp;</span></button></div>':'<p class="lgeen">Nog geen '+n.toLowerCase()+' in je galerij.</p>')+'</div>';
+      (LM.beperk&&!lijst.length?'<p class="lgeen">Je hebt geen '+n.toLowerCase()+' naar rechts geveegd.</p>':items.some(i=>i.map===k)?'<div class="lcar" data-lc="'+k+'">'+lijst.map(it=>'<button type="button" class="lsl" data-act="lsl" data-id="'+esc(it.id)+'"><span class="ph">'+mini(it,it.fotos[0])+'</span><span class="tn">'+esc(it.naam)+'</span></button>').join("")+'<button type="button" class="lsl geen" data-act="lsl" data-id=""><span class="ph">Geen</span><span class="tn">&nbsp;</span></button></div>':'<p class="lgeen">Nog geen '+n.toLowerCase()+' in je galerij.</p>')+'</div>';
     }).join("")+
     '<label class="lbl" for="in-lnaam">Naam van de look</label><input class="veld" id="in-lnaam" maxlength="60" value="'+esc(LM.naam)+'" placeholder="Bijvoorbeeld: bruiloft Sanne">'+
     '<p class="err">'+esc(LM.fout)+'</p><button type="button" class="knop vol" data-act="lsave">Look opslaan</button></div>';
@@ -634,7 +723,7 @@ document.addEventListener("click",e=>{
       if(delArm!==id){arm(id);herteken();break}
       delArm=null;const x=items.find(i=>i.id===id);if(!x)break;
       items=items.filter(i=>i.id!==id);terugSheet();render();
-      wis("items",id,x.fotos.flatMap(fid=>[fotoPad(fid,"k"),fotoPad(fid,"g")]),"Verwijderen…");break}
+      wis("items",id,x.fotos.flatMap(fid=>mediaPaden(x,fid)),"Verwijderen…");break}
     case "fmap":F.map=b.dataset.k;F.cat=catsVan(F.map).length===1?catsVan(F.map)[0].id:null;F.nieuweCat=!catsVan(F.map).length;F.fout="";syncF();herteken();break;
     case "fcat":F.cat=id;F.fout="";syncF();herteken();break;
     case "fnieuwcat":F.nieuweCat=true;syncF();herteken();$("in-fcat")?.focus();break;
