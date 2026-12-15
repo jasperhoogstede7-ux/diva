@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Diva</title>
+<meta name="theme-color" content="#FBF1EE">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Diva">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE warm and personal, a private beauty moodboard on the phone
+   IDEA a soft blush scrapbook: photos first, everything rounded and quiet
+   COLOUR blush #FBF1EE, rose #F3DCD8, accent #A8445F, ink #3A2A2E
+   TYPE Cormorant Garamond italic for the name and titles, DM Sans for everything else */
+:root{--bg:#FBF1EE;--ink:#3A2A2E;--acc:#A8445F;--acc2:#7E2F45;--mut:#75585E;--soft:#F3DCD8;--line:#E2BFC3;--card:#fff;--sh:0 2px 10px rgba(168,68,95,.08);--sh2:0 6px 24px rgba(168,68,95,.16);color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 "DM Sans",system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overflow-x:hidden}
+body.vast{overflow:hidden}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0;touch-action:manipulation}
+button:disabled{cursor:default}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding:max(22px,calc(env(safe-area-inset-top,0px) + 14px)) max(18px,env(safe-area-inset-right,0px)) calc(124px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px))}
+.kop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
+.kop .r{display:flex;gap:8px;align-items:center}
+.logo{font-family:"Cormorant Garamond",serif;font-style:italic;font-weight:600;font-size:46px;line-height:1;color:var(--acc);margin:0}
+.titel{font-family:"Cormorant Garamond",serif;font-style:italic;font-weight:600;font-size:36px;line-height:1.05;color:var(--acc);margin:0}
+.rond{width:48px;height:48px;border-radius:24px;background:var(--acc);color:#fff;display:grid;place-items:center;flex:none}
+.rond.licht{background:var(--card);color:var(--acc);box-shadow:var(--sh)}
+.zoek{display:flex;align-items:center;gap:10px;height:48px;padding:0 16px;border-radius:24px;background:var(--card);box-shadow:var(--sh);margin-bottom:16px}
+.zoek input{border:0;outline:0;background:transparent;font:inherit;font-size:16px;color:var(--ink);flex:1;height:100%}
+.zoek:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+input::placeholder,textarea::placeholder{color:#8A6B72;opacity:1}
+.seg{display:flex;gap:6px;padding:4px;border-radius:26px;background:var(--soft)}
+.seg button{flex:1;height:44px;border-radius:22px;font-weight:500;font-size:15px;color:#6E5257}
+.seg button.on{background:var(--card);color:var(--acc);font-weight:600;box-shadow:0 2px 6px rgba(58,42,46,.08)}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:14px -18px 0;padding:2px 18px}
+.chips.wrapt{flex-wrap:wrap;overflow:visible;margin:0;padding:0}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:40px;padding:0 16px;border-radius:20px;border:1px solid var(--line);color:#6E5257;font-size:14px;white-space:nowrap}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.chip.nieuw{border-style:dashed;border-color:var(--acc);color:var(--acc)}
+.catbar{display:flex;align-items:center;gap:4px 6px;flex-wrap:wrap;margin-top:10px;font-size:14px;color:var(--mut)}
+.catbar b{color:var(--ink);font-weight:600;margin-right:auto}
+.rij{display:flex;gap:8px;margin-top:12px}
+.rij .veld{flex:1}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px 14px;margin-top:18px}
+.tile{display:flex;flex-direction:column;gap:7px;text-align:left}
+.ph{display:block;aspect-ratio:4/5;border-radius:22px;background:#EFC9C9;overflow:hidden;position:relative}
+.ph img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .25s;-webkit-user-drag:none;user-select:none}
+.ph img.ok{opacity:1}
+.ph.fout::after{content:"Foto niet geladen";position:absolute;inset:auto 0 12px;text-align:center;font-size:12px;color:var(--mut)}
+.grid>:nth-child(4n+2) .ph,.lsl:nth-child(4n+2) .ph{background:#E8D3C4}
+.grid>:nth-child(4n+3) .ph,.lsl:nth-child(4n+3) .ph{background:#F2DCD6}
+.grid>:nth-child(4n+4) .ph,.lsl:nth-child(4n+4) .ph{background:#DDBFC6}
+.tn{font-weight:600;font-size:15px;padding:0 4px;line-height:1.25;overflow-wrap:anywhere}
+.ts{font-size:13px;color:var(--mut);padding:0 4px;margin-top:-5px;line-height:1.3}
+.leeg{background:var(--card);border-radius:22px;padding:22px 20px;text-align:center;color:var(--mut);margin:18px 0 0;box-shadow:var(--sh)}
+.leeg p{margin:0 0 14px}
+.leeg p:last-child{margin:0}
+.knop{min-height:48px;padding:0 22px;border-radius:24px;background:var(--acc);color:#fff;font-weight:600;font-size:15px}
+.knop.zacht{background:var(--soft);color:var(--acc2)}
+.knop.vol{width:100%}
+.knop:disabled{opacity:.45}
+.ghost{min-height:44px;padding:0 12px;border-radius:22px;color:var(--acc);font-weight:500;font-size:15px}
+.ghost:hover{background:var(--soft)}
+.ghost.rood{color:#9B2C3C}
+.ghost.klein{min-height:36px;font-size:14px;padding:0 10px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:18px}
+.klein{font-size:14px;color:var(--mut)}
+.veld{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:11px 14px;min-height:48px}
+textarea.veld{min-height:110px;resize:vertical;line-height:1.45}
+.lbl{display:block;font-weight:600;font-size:15px;margin:22px 0 8px}
+.lbl span{font-weight:400;color:var(--mut)}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+fieldset:disabled>*:not(.hint){opacity:.4}
+.hint{background:var(--soft);border-radius:14px;padding:10px 14px;color:var(--acc2);font-size:14px;margin:18px 0 0}
+.err{color:#9B2C3C;font-weight:500;font-size:14px;min-height:1.3em;margin:10px 0 0}
+.fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+.fk{position:relative}
+.fk .ph{border-radius:16px}
+.fk button{position:absolute;top:6px;right:6px;width:32px;height:32px;border-radius:16px;background:rgba(255,255,255,.94);color:var(--ink);display:grid;place-items:center}
+.fk button::after{content:"";position:absolute;inset:-6px}
+.fadd{aspect-ratio:4/5;border:1.5px dashed var(--acc);border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--acc);font-weight:600;font-size:14px;cursor:pointer;text-align:center;position:relative}
+.fadd:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0)}
+/* nav */
+nav.tabs{position:fixed;z-index:10;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));width:min(520px,calc(100% - 32px));height:68px;border-radius:34px;background:var(--card);box-shadow:var(--sh2);display:flex;align-items:center;justify-content:space-around}
+nav.tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;color:#75585E;font-size:12px;font-weight:500;min-width:72px;min-height:56px;justify-content:center}
+nav.tabs button.on{color:var(--acc);font-weight:700}
+/* sheet */
+.sheet{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.sh-top{position:sticky;top:0;z-index:2;background:rgba(251,241,238,.96);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:max(10px,env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) 8px max(10px,env(safe-area-inset-left,0px))}
+.sh-top h2{margin:0;font-size:16px;font-weight:600;text-align:center}
+.sh-top>:first-child{justify-self:start}
+.sh-top>:last-child{justify-self:end}
+.sh-in{max-width:640px;margin:0 auto;padding:6px max(18px,env(safe-area-inset-right,0px)) calc(40px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px))}
+/* detail */
+.car{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:26px;scrollbar-width:none;box-shadow:var(--sh)}
+.car::-webkit-scrollbar{display:none}
+.car .ph{flex:0 0 100%;scroll-snap-align:start;border-radius:0}
+.dots{display:flex;justify-content:center;gap:6px;margin-top:10px}
+.dots i{width:7px;height:7px;border-radius:4px;background:var(--line)}
+.dots i.on{background:var(--acc);width:18px}
+.meta{color:var(--mut);font-size:14px;margin:6px 0 0}
+.notitie{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);border-radius:18px;padding:14px 16px;margin:16px 0 0;box-shadow:var(--sh)}
+.det-titel{margin-top:18px}
+/* swipe */
+.uitleg{color:var(--mut);margin:6px 0 18px}
+.sw-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.sw-top span{font-size:14px;color:var(--mut);font-weight:500}
+.stack{position:relative;height:min(64vh,560px);margin-top:6px}
+.kaart{position:absolute;inset:0;border-radius:28px;overflow:hidden;background:#EFC9C9;box-shadow:var(--sh2);touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .28s ease;will-change:transform}
+.kaart.onder{transform:scale(.94) translateY(14px);box-shadow:var(--sh)}
+.kaart .ph{position:absolute;inset:0;aspect-ratio:auto;border-radius:0;background:transparent}
+.kaart img{pointer-events:none}
+.bars{position:absolute;top:12px;left:14px;right:14px;display:flex;gap:4px;z-index:2}
+.bars i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.55)}
+.bars i.on{background:#fff}
+.kinfo{position:absolute;left:12px;right:12px;bottom:12px;background:rgba(255,255,255,.95);border-radius:18px;padding:12px 16px;display:flex;flex-direction:column;gap:1px}
+.kinfo b{font-size:17px;font-weight:600;overflow-wrap:anywhere}
+.kinfo span{font-size:13px;color:var(--mut)}
+.stempel{position:absolute;top:34px;padding:6px 16px;border-radius:14px;font-weight:700;font-size:24px;letter-spacing:2px;z-index:3;pointer-events:none}
+.stempel.wel{left:20px;background:var(--acc);color:#fff;transform:rotate(-10deg);opacity:var(--w,0)}
+.stempel.niet{right:20px;background:#fff;color:var(--ink);border:3px solid var(--ink);transform:rotate(10deg);opacity:var(--n,0)}
+.sw-knop{display:flex;justify-content:center;align-items:center;gap:26px;margin-top:20px}
+.groot{width:68px;height:68px;border-radius:34px;display:grid;place-items:center;background:var(--card);color:var(--ink);box-shadow:var(--sh2)}
+.groot.wel{background:var(--acc);color:#fff}
+.groot:disabled{opacity:.4}
+/* looks */
+.looks{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:18px}
+.look{background:var(--card);border-radius:24px;padding:10px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:8px;text-align:left}
+.lfotos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.lfotos .ph{border-radius:16px}
+.lfotos .ph.geen{background:var(--soft)}
+.look .tn{padding:0 6px 4px}
+.lrij{margin-top:20px}
+.lkop{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.lkop .lbl{margin:0}
+.lkop select{font:inherit;font-size:14px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:20px;height:40px;padding:0 12px;max-width:60%}
+.lcar{position:relative;display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 28%;margin:0 -18px;scrollbar-width:none}
+.lcar::-webkit-scrollbar{display:none}
+.lsl{flex:0 0 44%;scroll-snap-align:center;display:flex;flex-direction:column;gap:6px;text-align:left;opacity:.5;transform:scale(.9);transition:opacity .2s,transform .2s}
+.lsl.on{opacity:1;transform:none}
+.lsl .ph{aspect-ratio:1/1}
+.lsl.geen .ph{display:grid;place-items:center;color:var(--mut);background:var(--soft)!important;font-weight:500}
+.lsl .tn{text-align:center}
+.lgeen{color:var(--mut);font-size:14px;background:var(--card);border-radius:16px;padding:14px;margin-top:8px}
+.lview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.lview>div:first-child{grid-column:1/-1}
+.lview>div:first-child .ph{aspect-ratio:4/3}
+.lview .lbl{margin:0 0 6px;font-size:13px;color:var(--mut);font-weight:500}
+.lview .tile .tn{margin-top:2px}
+.lview .ph.geen{background:var(--soft);display:grid;place-items:center;color:var(--mut);font-size:14px}
+/* lock */
+.lockv{max-width:440px;margin:0 auto;padding:max(30px,calc(env(safe-area-inset-top,0px) + 20px)) 18px 40px}
+.lock{background:var(--card);border-radius:28px;padding:26px clamp(18px,5vw,28px) 26px;box-shadow:var(--sh2);text-align:center}
+.lock .logo{margin-bottom:8px}
+.lock h2{font-size:22px;margin:4px 0 6px}
+.lock p{margin:0 0 10px;color:var(--mut)}
+.lock form{text-align:left}
+.dots2{display:flex;justify-content:center;gap:14px;margin:18px 0 6px;min-height:18px}
+.dots2 i{width:16px;height:16px;border-radius:50%;border:2.5px solid var(--acc);display:block}
+.dots2 i.on{background:var(--acc)}
+.dots2.shake{animation:shake .35s}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,76px));gap:14px;justify-content:center;margin-top:10px}
+.pad button{height:76px;border-radius:50%;font-size:30px;font-weight:600;background:var(--bg);color:var(--ink)}
+.pad button:active{background:var(--soft)}
+.pad .del,.pad .ok{background:transparent;font-size:24px;color:var(--acc)}
+.pad .ok[hidden]{display:block!important;visibility:hidden}
+.warn{background:var(--soft);border-radius:14px;padding:10px 12px;font-size:14px;margin-top:14px;color:var(--acc2)}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px}
+#qr{background:#fff;padding:12px;border-radius:16px;display:inline-block;margin-top:12px}
+#qr img,#qr canvas{display:block}
+.status{position:fixed;z-index:30;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));background:var(--ink);color:#fff;border-radius:18px;padding:8px 16px;font-size:14px;max-width:calc(100% - 32px);text-align:center;box-shadow:var(--sh2)}
+.status.err{background:#9B2C3C}
+@media(prefers-reduced-motion:reduce){.kaart,.lsl,.ph img{transition:none}}
+</style>
+</head>
+<body>
+
+<section class="lockv" id="v-setup" hidden aria-labelledby="h-setup">
+  <div class="lock">
+    <p class="logo">Diva</p>
+    <h2 id="h-setup">Koppel Diva</h2>
+    <p id="setup-uitleg">Plak hier je sleutel. Dat hoeft maar één keer per apparaat.</p>
+    <form id="f-setup" autocomplete="off">
+      <input type="text" class="veld mono" id="in-token" placeholder="github_pat_…" aria-label="Sleutel" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <p class="err" id="setup-err"></p>
+      <button type="submit" class="knop vol">Koppelen</button>
+    </form>
+  </div>
+</section>
+
+<section class="lockv" id="v-lock" hidden aria-labelledby="h-lock">
+  <div class="lock">
+    <p class="logo">Diva</p>
+    <h2 id="h-lock">Ontgrendel Diva</h2>
+    <p id="lock-uitleg">Typ je cijfercode.</p>
+    <div class="dots2" id="dots" aria-live="polite" aria-label="Ingetypte cijfers"></div>
+    <div class="pad" id="pad">
+      <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button>
+      <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button>
+      <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button>
+      <button type="button" data-k="ok" class="ok" id="k-ok" aria-label="Volgende">✓</button><button type="button" data-k="0">0</button><button type="button" data-k="del" class="del" aria-label="Wis laatste cijfer">⌫</button>
+    </div>
+    <p class="err" id="lock-err"></p>
+    <p><button type="button" class="ghost klein" id="b-plak">Sleutel plakken in plaats van code</button></p>
+    <p class="warn" id="lock-warn" hidden>Onthoud deze code goed. Ben je hem kwijt en is er geen ander gekoppeld apparaat meer, dan kan niemand je foto's terughalen.</p>
+  </div>
+</section>
+
+<p class="status" id="laad">Diva laden…</p>
+
+<div id="main" hidden>
+  <main class="wrap">
+    <section id="t-galerij" aria-label="Galerij">
+      <div class="kop">
+        <h1 class="logo">Diva</h1>
+        <div class="r">
+          <button type="button" class="rond licht" data-act="inst" aria-label="Instellingen"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg></button>
+          <button type="button" class="rond" data-act="add" aria-label="Toevoegen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+        </div>
+      </div>
+      <label class="zoek">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A6B72" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+        <input type="search" id="q" placeholder="Zoek een stijl, look of accessoire" aria-label="Zoeken" autocomplete="off">
+      </label>
+      <div class="seg" id="g-seg"></div>
+      <div id="g-chips"></div>
+      <div id="g-lijst"></div>
+    </section>
+
+    <section id="t-swipen" aria-label="Swipen" hidden></section>
+    <section id="t-looks" aria-label="Looks" hidden></section>
+  </main>
+
+  <nav class="tabs" aria-label="Onderdelen">
+    <button type="button" data-act="tab" data-t="galerij" class="on" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"></rect><rect x="14" y="3" width="7" height="7" rx="2"></rect><rect x="3" y="14" width="7" height="7" rx="2"></rect><rect x="14" y="14" width="7" height="7" rx="2"></rect></svg>Galerij</button>
+    <button type="button" data-act="tab" data-t="swipen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="3"></rect><path d="M2 8v8M22 8v8"></path></svg>Swipen</button>
+    <button type="button" data-act="tab" data-t="looks"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"></path></svg>Looks</button>
+  </nav>
+</div>
+
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true"></div>
+<p class="status" id="status" hidden role="status"></p>
+
+<input type="file" id="in-foto" class="vh" accept="image/*" multiple tabindex="-1" aria-hidden="true">
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const MAPS=[["haar","Haar"],["makeup","Make-up"],["acc","Accessoires"]];
+const mapNaam=k=>(MAPS.find(m=>m[0]===k)||[0,""])[1];
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const fotoTel=n=>n===1?"1 foto":n+" foto's";
+const ICON={
+  x:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>',
+  hart:'<svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.4 2.5.8-1.3 2.3-2.5 4.4-2.5 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"></path></svg>',
+  klein_x:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>'
+};
+
+/* ---------- gegevens ---------- */
+let items=[],cats=[],looks=[];
+let tab="galerij",gMap=MAPS.some(m=>m[0]===lsGet0("diva.map"))?lsGet0("diva.map"):"haar",gCat=null,q="",gForm=null,gDelArm=false;
+function lsGet0(k){try{return localStorage.getItem(k)}catch(e){return null}}
+const catsVan=m=>cats.filter(c=>c.map===m).sort((a,b)=>a.naam.localeCompare(b.naam,"nl"));
+const catNaam=id=>(cats.find(c=>c.id===id)||{}).naam||"Zonder categorie";
+const itemsVan=(m,c)=>items.filter(x=>x.map===m&&(!c||x.cat===c)).sort((a,b)=>(b.gemaakt||0)-(a.gemaakt||0));
+function setLocal(L,o){const i=L.findIndex(x=>x.id===o.id);if(i<0)L.push(o);else L[i]=o}
+
+/* ---------- foto's laden ---------- */
+const urls=new Map(),laden=new Map();
+const fotoPad=(fid,s)=>"fotos/"+fid+"-"+s+".bin";
+function fotoUrl(fid,s){
+  const k=fid+s;if(urls.has(k))return Promise.resolve(urls.get(k));
+  if(!laden.has(k))laden.set(k,(async()=>{
+    let ct=await idbGet("f:"+k);
+    if(!ct){
+      const r=await gh("/contents/"+fotoPad(fid,s),{accept:"application/vnd.github.raw"});
+      if(!r.ok)throw new Error("foto "+r.status);
+      ct=await r.arrayBuffer();idbSet("f:"+k,ct);
+    }
+    const pt=await openBytes(ct);
+    const u=URL.createObjectURL(new Blob([pt],{type:"image/jpeg"}));urls.set(k,u);return u;
+  })().finally(()=>laden.delete(k)));
+  return laden.get(k);
+}
+function zet(img,u){if(img.getAttribute("src")!==u)img.src=u;img.classList.add("ok")}
+function vul(img){
+  const f=img.dataset.f,s=img.dataset.s;
+  if(s==="g"&&urls.has(f+"k"))zet(img,urls.get(f+"k"));
+  fotoUrl(f,s).then(u=>zet(img,u)).catch(()=>{if(!img.classList.contains("ok"))img.closest(".ph")?.classList.add("fout")});
+}
+const io="IntersectionObserver" in window?new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){io.unobserve(e.target);vul(e.target)}},{rootMargin:"500px"}):null;
+function hydrate(root){
+  root.querySelectorAll("img[data-f]").forEach(i=>{
+    if(i.classList.contains("ok"))return;
+    const k=i.dataset.f+i.dataset.s;
+    if(urls.has(k))zet(i,urls.get(k));else if(io)io.observe(i);else vul(i);
+  });
+}
+const img=(fid,s)=>fid?'<img alt="" data-f="'+esc(fid)+'" data-s="'+s+'">':"";
+
+/* ---------- weergave: galerij ---------- */
+function tile(x,metMap){
+  const sub=(metMap?mapNaam(x.map)+" · ":"")+catNaam(x.cat)+" · "+fotoTel(x.fotos.length);
+  return '<button type="button" class="tile" data-act="item" data-id="'+esc(x.id)+'"><span class="ph">'+img(x.fotos[0],"k")+'</span><span class="tn">'+esc(x.naam)+'</span><span class="ts">'+esc(sub)+'</span></button>';
+}
+function renderGalerij(){
+  const zoek=q.trim().toLowerCase();
+  $("g-seg").innerHTML=MAPS.map(([k,n])=>'<button type="button" data-act="gmap" data-k="'+k+'" class="'+(k===gMap&&!zoek?"on":"")+'" aria-pressed="'+(k===gMap&&!zoek)+'">'+n+'</button>').join("");
+  const mc=catsVan(gMap);
+  if(gCat&&!mc.find(c=>c.id===gCat))gCat=null;
+  let ch="";
+  if(!zoek){
+    ch='<div class="chips" role="group" aria-label="Categorieën">'+(mc.length?'<button type="button" class="chip'+(!gCat?" on":"")+'" data-act="gcat" data-id="">Alle</button>':"")+mc.map(c=>'<button type="button" class="chip'+(gCat===c.id?" on":"")+'" data-act="gcat" data-id="'+esc(c.id)+'">'+esc(c.naam)+'</button>').join("")+'<button type="button" class="chip nieuw" data-act="gnieuw">+ Nieuw</button></div>';
+    if(gForm)ch+='<form class="rij" id="f-gcat" autocomplete="off"><input class="veld" id="in-gcat" maxlength="40" placeholder="Naam van de categorie" value="'+esc(gForm.naam)+'" aria-label="Naam van de categorie"><button type="submit" class="knop">'+(gForm.id?"Bewaar":"Maak")+'</button><button type="button" class="ghost" data-act="gannuleer">Annuleer</button></form><p class="err" id="gcat-err"></p>';
+    else if(gCat){const n=itemsVan(gMap,gCat).length;
+      ch+='<div class="catbar"><b>'+esc(catNaam(gCat))+'</b><span>'+(n===1?"1 item":n+" items")+'</span><button type="button" class="ghost klein" data-act="gren">Naam wijzigen</button><button type="button" class="ghost klein rood" data-act="gdel">'+(gDelArm?"Tik nog een keer":"Verwijderen")+'</button></div>'}
+  }
+  $("g-chips").innerHTML=ch;
+  let lijst,leeg;
+  if(zoek){
+    lijst=items.filter(x=>[x.naam,x.notitie,catNaam(x.cat),mapNaam(x.map)].join(" ").toLowerCase().includes(zoek)).sort((a,b)=>(b.gemaakt||0)-(a.gemaakt||0));
+    leeg='<div class="leeg"><p>Niets gevonden voor “'+esc(q.trim())+'”.</p></div>';
+  }else{
+    lijst=itemsVan(gMap,gCat);
+    if(!mc.length)leeg='<div class="leeg"><p>Nog geen categorieën bij '+esc(mapNaam(gMap))+'. Maak er eerst een aan, bijvoorbeeld '+({haar:"“Vlechten” of “Krullen”",makeup:"“Naturel” of “Avond”",acc:"“Oorbellen” of “Haarspelden”"}[gMap])+'.</p><p><button type="button" class="knop" data-act="gnieuw">Categorie maken</button></p></div>';
+    else leeg='<div class="leeg"><p>Hier staat nog niets.</p><p><button type="button" class="knop" data-act="add">Iets toevoegen</button></p></div>';
+  }
+  $("g-lijst").innerHTML=lijst.length?(zoek?'<p class="klein" style="margin:14px 4px 0">'+(lijst.length===1?"1 resultaat":lijst.length+" resultaten")+'</p>':"")+'<div class="grid">'+lijst.map(x=>tile(x,!!zoek)).join("")+'</div>':leeg;
+  hydrate($("g-lijst"));
+}
+
+/* ---------- weergave: swipen ---------- */
+let S={fase:"kies",map:"haar",cat:null,lijst:[],i:0,fi:0,wel:[],hist:[]};
+function renderSwipen(){
+  const el=$("t-swipen");let h="";
+  if(S.fase==="kies"){
+    const mc=catsVan(S.map).filter(c=>itemsVan(S.map,c.id).length);
+    if(S.cat&&!mc.find(c=>c.id===S.cat))S.cat=null;
+    const n=itemsVan(S.map,S.cat).length;
+    h='<div class="kop"><h1 class="titel">Swipen</h1></div><p class="uitleg">Kies wat je wilt bekijken. Veeg naar rechts als je het mooi vindt, naar links als het niks is. Aan het eind zie je je keuze.</p>'+
+      '<div class="seg">'+MAPS.map(([k,nm])=>'<button type="button" data-act="smap" data-k="'+k+'" class="'+(k===S.map?"on":"")+'" aria-pressed="'+(k===S.map)+'">'+nm+'</button>').join("")+'</div>'+
+      (mc.length?'<div class="chips" role="group" aria-label="Categorie"><button type="button" class="chip'+(!S.cat?" on":"")+'" data-act="scat" data-id="">Alle</button>'+mc.map(c=>'<button type="button" class="chip'+(S.cat===c.id?" on":"")+'" data-act="scat" data-id="'+esc(c.id)+'">'+esc(c.naam)+'</button>').join("")+'</div>':"")+
+      (n?'<div class="btns"><button type="button" class="knop vol" data-act="sstart">Begin met swipen ('+(n===1?"1 item":n+" items")+')</button></div>':'<div class="leeg"><p>Er staat nog niets in '+esc(mapNaam(S.map))+'. Voeg eerst iets toe in de galerij.</p></div>');
+  }else if(S.fase==="stapel"){
+    const x=S.lijst[S.i],nx=S.lijst[S.i+1];
+    h='<div class="sw-top"><button type="button" class="ghost" data-act="sstop">← Stoppen</button><span>'+(S.i+1)+' / '+S.lijst.length+'</span><button type="button" class="ghost" data-act="sundo"'+(S.hist.length?"":" disabled")+'>Terug</button></div>'+
+      '<div class="stack">'+(nx?kaart(nx,0,true):"")+kaart(x,S.fi,false)+'</div>'+
+      '<div class="sw-knop"><button type="button" class="groot" data-act="sniet" aria-label="Niet mooi">'+ICON.x+'</button><button type="button" class="groot wel" data-act="swel" aria-label="Mooi">'+ICON.hart+'</button></div>'+
+      (x.fotos.length>1?'<p class="klein" style="text-align:center;margin-top:12px">Tik links of rechts op de foto voor de andere foto\'s.</p>':"");
+  }else{
+    const wel=S.wel.map(id=>items.find(x=>x.id===id)).filter(Boolean);
+    h='<div class="kop"><h1 class="titel">Jouw keuze</h1></div><p class="uitleg">'+(wel.length?"Dit vond je mooi uit "+esc(S.cat?catNaam(S.cat):mapNaam(S.map))+": "+(wel.length===1?"1 van de ":wel.length+" van de ")+S.lijst.length+".":"Je hebt niets naar rechts geveegd.")+'</p>'+
+      (wel.length?'<div class="grid">'+wel.map(x=>tile(x,false)).join("")+'</div>':"")+
+      '<div class="btns"><button type="button" class="knop" data-act="sopnieuw">Nog een keer</button><button type="button" class="knop zacht" data-act="sanders">Iets anders kiezen</button></div>';
+  }
+  el.innerHTML=h;hydrate(el);
+  if(S.fase==="stapel")koppelSwipe();
+}
+function kaart(x,fi,onder){
+  const f=x.fotos[fi]||x.fotos[0];
+  return '<div class="kaart'+(onder?" onder":"")+'"'+(onder?' aria-hidden="true"':' id="kaart"')+'>'+
+    (!onder&&x.fotos.length>1?'<div class="bars">'+x.fotos.map((_,i)=>'<i'+(i===fi?' class="on"':"")+'></i>').join("")+'</div>':"")+
+    '<span class="ph">'+img(f,"g")+'</span>'+
+    (onder?"":'<span class="stempel wel">WEL</span><span class="stempel niet">NIET</span>')+
+    '<div class="kinfo"><b>'+esc(x.naam)+'</b><span>'+esc(catNaam(x.cat)+" · "+fotoTel(x.fotos.length))+'</span></div></div>';
+}
+function schud(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function sStart(){S.lijst=schud(itemsVan(S.map,S.cat));S.i=0;S.fi=0;S.wel=[];S.hist=[];S.fase=S.lijst.length?"stapel":"kies";renderSwipen();scrollTo(0,0)}
+let swBezig=false;
+function sKies(wel){
+  const k=$("kaart");if(!k||swBezig)return;swBezig=true;
+  k.style.transition="transform .28s ease";
+  k.style.setProperty(wel?"--w":"--n",1);
+  k.style.transform="translateX("+(wel?"":"-")+"140%) rotate("+(wel?18:-18)+"deg)";
+  setTimeout(()=>{
+    swBezig=false;
+    const x=S.lijst[S.i];S.hist.push({i:S.i,wel});if(wel)S.wel.push(x.id);
+    S.i++;S.fi=0;if(S.i>=S.lijst.length){S.fase="eind";scrollTo(0,0)}
+    renderSwipen();
+  },matchMedia("(prefers-reduced-motion: reduce)").matches?0:260);
+}
+function koppelSwipe(){
+  const k=$("kaart");if(!k)return;
+  let pid=null,x0=0,y0=0,dx=0,drag=false;
+  const terug=()=>{k.style.transition="";k.style.transform="";k.style.setProperty("--w",0);k.style.setProperty("--n",0)};
+  k.addEventListener("pointerdown",e=>{if(swBezig)return;pid=e.pointerId;x0=e.clientX;y0=e.clientY;dx=0;drag=false;try{k.setPointerCapture(pid)}catch(_){}k.style.transition="none"});
+  k.addEventListener("pointermove",e=>{
+    if(e.pointerId!==pid)return;dx=e.clientX-x0;
+    if(!drag&&Math.abs(dx)>8)drag=true;if(!drag)return;
+    k.style.transform="translateX("+dx+"px) rotate("+(dx/20)+"deg)";
+    k.style.setProperty("--w",Math.max(0,Math.min(1,dx/90)));k.style.setProperty("--n",Math.max(0,Math.min(1,-dx/90)));
+  });
+  k.addEventListener("pointerup",e=>{
+    if(e.pointerId!==pid)return;pid=null;
+    if(!drag){terug();const x=S.lijst[S.i];if(x.fotos.length>1){const r=k.getBoundingClientRect();const links=e.clientX-r.left<r.width/2;S.fi=(S.fi+(links?-1:1)+x.fotos.length)%x.fotos.length;renderSwipen()}return}
+    if(Math.abs(dx)>90)sKies(dx>0);else terug();
+  });
+  k.addEventListener("pointercancel",()=>{pid=null;terug()});
+}
+
+/* ---------- weergave: looks ---------- */
+function renderLooks(){
+  const el=$("t-looks");
+  const L2=looks.slice().sort((a,b)=>(b.gemaakt||0)-(a.gemaakt||0));
+  el.innerHTML='<div class="kop"><h1 class="titel">Looks</h1><button type="button" class="rond" data-act="lnieuw" aria-label="Nieuwe look"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button></div>'+
+    '<p class="uitleg">Stel een complete look samen: kies per rij een haarstijl, make-up en accessoire door opzij te vegen, en bewaar de combinatie.</p>'+
+    (L2.length?'<div class="looks">'+L2.map(x=>'<button type="button" class="look" data-act="look" data-id="'+esc(x.id)+'"><span class="lfotos">'+MAPS.map(([k])=>{const it=items.find(i=>i.id===x[k]);return it?'<span class="ph">'+img(it.fotos[0],"k")+'</span>':'<span class="ph geen"></span>'}).join("")+'</span><span class="tn">'+esc(x.naam)+'</span></button>').join("")+'</div>':
+      '<div class="leeg"><p>Je hebt nog geen looks.</p><p><button type="button" class="knop" data-act="lnieuw">Eerste look samenstellen</button></p></div>');
+  hydrate(el);
+}
+
+function render(){
+  renderGalerij();
+  if(S.fase!=="stapel")renderSwipen();
+  renderLooks();
+}
+function toonTab(t){
+  tab=t;
+  for(const n of ["galerij","swipen","looks"])$("t-"+n).hidden=n!==t;
+  document.querySelectorAll("nav.tabs button").forEach(b=>{const on=b.dataset.t===t;b.classList.toggle("on",on);if(on)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+  if(t==="swipen"&&S.fase==="stapel")renderSwipen();
+  scrollTo(0,0);
+}
+
+/* ---------- vensters (sheets) ---------- */
+let stapel=[];
+function openSheet(fn){stapel.push(fn);toonSheet()}
+function toonSheet(){
+  const sh=$("sheet"),fn=stapel[stapel.length-1];
+  if(!fn){sh.hidden=true;sh.innerHTML="";document.body.classList.remove("vast");return}
+  sh.innerHTML=fn();sh.hidden=false;document.body.classList.add("vast");hydrate(sh);naSheet();
+}
+function herteken(){const sh=$("sheet"),y=sh.scrollTop;toonSheet();sh.scrollTop=y}
+function terugSheet(){const fn=stapel.pop();if(fn===shForm)F=null;if(fn===shLookMaak)LM=null;toonSheet();$("sheet").scrollTop=0}
+function sluitAlles(){stapel=[];F=null;LM=null;toonSheet()}
+function naSheet(){
+  const car=$("car");
+  if(car){const d=$("cdots");car.addEventListener("scroll",()=>{if(!d)return;const i=Math.round(car.scrollLeft/car.clientWidth);[...d.children].forEach((x,j)=>x.classList.toggle("on",j===i))},{passive:true})}
+  document.querySelectorAll(".lcar").forEach(lcarInit);
+}
+
+/* item bekijken */
+let delArm=null,delTimer=null;
+function arm(id){delArm=id;clearTimeout(delTimer);delTimer=setTimeout(()=>{delArm=null;if(stapel.length)herteken();else render()},4000)}
+function shItem(id){
+  const f=()=>{
+    const x=items.find(i=>i.id===id);if(!x)return '<div class="sh-top"><button type="button" class="ghost" data-act="terug">← Terug</button><span></span><span></span></div><div class="sh-in"><p class="leeg">Dit item bestaat niet meer.</p></div>';
+    return '<div class="sh-top"><button type="button" class="ghost" data-act="terug">← Terug</button><h2>'+esc(mapNaam(x.map))+'</h2><button type="button" class="ghost" data-act="dwijzig" data-id="'+esc(x.id)+'">Wijzig</button></div>'+
+    '<div class="sh-in"><div class="car" id="car">'+(x.fotos.length?x.fotos.map(fid=>'<span class="ph">'+img(fid,"g")+'</span>').join(""):'<span class="ph"></span>')+'</div>'+
+    (x.fotos.length>1?'<div class="dots" id="cdots">'+x.fotos.map((_,i)=>'<i'+(i?"":' class="on"')+'></i>').join("")+'</div>':"")+
+    '<h2 class="titel det-titel">'+esc(x.naam)+'</h2><p class="meta">'+esc(catNaam(x.cat)+" · "+fotoTel(x.fotos.length))+'</p>'+
+    (x.notitie?'<p class="notitie">'+esc(x.notitie)+'</p>':"")+
+    '<div class="btns"><button type="button" class="knop zacht" data-act="dwijzig" data-id="'+esc(x.id)+'">Wijzigen</button><button type="button" class="ghost rood" data-act="ddel" data-id="'+esc(x.id)+'">'+(delArm===x.id?"Tik nog een keer om te verwijderen":"Verwijderen")+'</button></div></div>';
+  };
+  return f;
+}
+
+/* toevoegen / wijzigen */
+let F=null;
+function startForm(x){
+  F=x?{id:x.id,map:x.map,cat:x.cat,naam:x.naam,notitie:x.notitie||"",fotos:x.fotos.map(fid=>({fid})),nieuweCat:false,catNaam:"",bezig:0,fout:""}
+     :{id:null,map:gMap,cat:gCat||(catsVan(gMap).length===1?catsVan(gMap)[0].id:null),naam:"",notitie:"",fotos:[],nieuweCat:!catsVan(gMap).length,catNaam:"",bezig:0,fout:""};
+  openSheet(shForm);
+}
+function shForm(){
+  const mc=catsVan(F.map);
+  return '<div class="sh-top"><button type="button" class="ghost" data-act="terug">Annuleer</button><h2>'+(F.id?"Wijzigen":"Toevoegen")+'</h2><span></span></div><div class="sh-in">'+
+  '<span class="lbl" style="margin-top:8px">1. Waar hoort het bij?</span><div class="seg">'+MAPS.map(([k,n])=>'<button type="button" data-act="fmap" data-k="'+k+'" class="'+(k===F.map?"on":"")+'" aria-pressed="'+(k===F.map)+'">'+n+'</button>').join("")+'</div>'+
+  '<span class="lbl">2. Kies een categorie</span><div class="chips wrapt" role="group" aria-label="Categorie">'+mc.map(c=>'<button type="button" class="chip'+(F.cat===c.id?" on":"")+'" data-act="fcat" data-id="'+esc(c.id)+'" aria-pressed="'+(F.cat===c.id)+'">'+esc(c.naam)+'</button>').join("")+(F.nieuweCat?"":'<button type="button" class="chip nieuw" data-act="fnieuwcat">+ Nieuwe categorie</button>')+'</div>'+
+  (F.nieuweCat?'<form class="rij" id="f-fcat" autocomplete="off"><input class="veld" id="in-fcat" maxlength="40" placeholder="Naam van de nieuwe categorie" value="'+esc(F.catNaam)+'" aria-label="Naam van de nieuwe categorie"><button type="submit" class="knop">Maak</button>'+(mc.length?'<button type="button" class="ghost" data-act="fcatannuleer">Annuleer</button>':"")+'</form>':"")+
+  '<fieldset id="f-rest"'+(F.cat?"":" disabled")+'>'+(F.cat?"":'<p class="hint">Kies of maak eerst een categorie. Daarna kun je de naam en foto\'s toevoegen.</p>')+
+  '<label class="lbl" for="in-naam">3. Naam</label><input class="veld" id="in-naam" maxlength="80" value="'+esc(F.naam)+'" placeholder="'+({haar:"Bijvoorbeeld: losse krullen",makeup:"Bijvoorbeeld: smokey eyes",acc:"Bijvoorbeeld: gouden oorringen"}[F.map])+'">'+
+  '<span class="lbl">4. Foto\'s</span><div class="fotos">'+F.fotos.map(f=>'<div class="fk"><span class="ph">'+img(f.fid,"k")+'</span><button type="button" data-act="fdel" data-fid="'+esc(f.fid)+'" aria-label="Foto weghalen">'+ICON.klein_x+'</button></div>').join("")+
+    '<button type="button" class="fadd" data-act="fkies">'+(F.bezig?"Bezig…":'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Foto\'s kiezen')+'</button></div>'+
+  '<label class="lbl" for="in-not">5. Notitie <span>(hoeft niet)</span></label><textarea class="veld" id="in-not" maxlength="2000" placeholder="Bijvoorbeeld welke producten je gebruikt">'+esc(F.notitie)+'</textarea>'+
+  '<p class="err" id="f-err">'+esc(F.fout)+'</p><button type="button" class="knop vol" data-act="fsave"'+(F.bezig?" disabled":"")+'>Opslaan</button></fieldset></div>';
+}
+async function verklein(file,max,q){
+  const url=URL.createObjectURL(file);
+  try{
+    const im=new Image();im.src=url;await im.decode();
+    const s=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight));
+    const w=Math.max(1,Math.round(im.naturalWidth*s)),h=Math.max(1,Math.round(im.naturalHeight*s));
+    const c=document.createElement("canvas");c.width=w;c.height=h;
+    const cx=c.getContext("2d");cx.fillStyle="#fff";cx.fillRect(0,0,w,h);cx.drawImage(im,0,0,w,h);
+    const b=await new Promise((res,rej)=>c.toBlob(x=>x?res(x):rej(new Error("toBlob")),"image/jpeg",q));
+    c.width=c.height=0;
+    return b;
+  }finally{URL.revokeObjectURL(url)}
+}
+$("in-foto").addEventListener("change",async e=>{
+  const files=[...e.target.files];e.target.value="";if(!F||!files.length)return;
+  F.bezig++;F.fout="";herteken();let mis=0;
+  for(const file of files){
+    try{
+      const k=await verklein(file,520,.8),g=await verklein(file,1600,.85);
+      const fid=newId();urls.set(fid+"k",URL.createObjectURL(k));urls.set(fid+"g",URL.createObjectURL(g));
+      F.fotos.push({fid,nieuw:{k:new Uint8Array(await k.arrayBuffer()),g:new Uint8Array(await g.arrayBuffer())}});
+      if(stapel[stapel.length-1]===shForm)herteken();
+    }catch(x){mis++}
+  }
+  F.bezig--;if(mis)F.fout=(mis===1?"1 foto kon":mis+" foto's konden")+" niet gelezen worden.";
+  if(stapel[stapel.length-1]===shForm)herteken();
+});
+async function fSave(){
+  F.naam=$("in-naam").value.trim();F.notitie=$("in-not").value.trim();
+  if(!F.cat){F.fout="Kies eerst een categorie.";return herteken()}
+  if(!F.naam){F.fout="Geef het een naam.";herteken();$("in-naam").focus();return}
+  if(!F.fotos.length){F.fout="Voeg minstens één foto toe.";return herteken()}
+  const oud=F.id&&items.find(i=>i.id===F.id);
+  const o={id:F.id||newId(),map:F.map,cat:F.cat,naam:F.naam,notitie:F.notitie,fotos:F.fotos.map(f=>f.fid),gemaakt:oud?.gemaakt||Date.now()};
+  if(oud)o.gewijzigd=Date.now();
+  const nieuw=F.fotos.filter(f=>f.nieuw);
+  const weg=oud?oud.fotos.filter(fid=>!o.fotos.includes(fid)):[];
+  setLocal(items,o);
+  if(!oud){gMap=o.map;gCat=null;q="";$("q").value=""}
+  sluitAlles();if(oud)openSheet(shItem(o.id));
+  render();toonTab(oud?tab:"galerij");
+  try{
+    const files=[];
+    for(const f of nieuw)for(const s of ["k","g"]){const ct=await sealBytes(f.nieuw[s]);files.push({path:fotoPad(f.fid,s),bytes:ct});idbSet("f:"+f.fid+s,ct.buffer)}
+    await bewaar("items",o,files,weg.flatMap(fid=>[fotoPad(fid,"k"),fotoPad(fid,"g")]),nieuw.length?"Foto's opslaan…":"Opslaan…");
+  }catch(e){}
+}
+
+/* categorie */
+function maakCat(map,naam){
+  naam=naam.trim().replace(/\s+/g," ");
+  if(!naam)return {fout:"Typ een naam voor de categorie."};
+  if(catsVan(map).some(c=>c.naam.toLowerCase()===naam.toLowerCase()))return {fout:"Die categorie bestaat al."};
+  const o={id:newId(),map,naam,gemaakt:Date.now()};setLocal(cats,o);bewaar("cats",o);return {o};
+}
+
+/* look bekijken */
+function shLook(id){
+  return ()=>{
+    const x=looks.find(l=>l.id===id);if(!x)return '<div class="sh-top"><button type="button" class="ghost" data-act="terug">← Terug</button><span></span><span></span></div><div class="sh-in"><p class="leeg">Deze look bestaat niet meer.</p></div>';
+    return '<div class="sh-top"><button type="button" class="ghost" data-act="terug">← Terug</button><h2>Look</h2><button type="button" class="ghost" data-act="lwijzig" data-id="'+esc(x.id)+'">Wijzig</button></div><div class="sh-in">'+
+      '<h2 class="titel">'+esc(x.naam)+'</h2><div class="lview">'+MAPS.map(([k,n])=>{const it=items.find(i=>i.id===x[k]);
+        return '<div><p class="lbl">'+n+'</p>'+(it?'<button type="button" class="tile" style="width:100%" data-act="item" data-id="'+esc(it.id)+'"><span class="ph">'+img(it.fotos[0],"g")+'</span><span class="tn">'+esc(it.naam)+'</span></button>':'<span class="ph geen">'+(x[k]?"Verwijderd":"Geen")+'</span>')+'</div>'}).join("")+'</div>'+
+      '<div class="btns"><button type="button" class="knop zacht" data-act="lwijzig" data-id="'+esc(x.id)+'">Wijzigen</button><button type="button" class="ghost rood" data-act="ldel" data-id="'+esc(x.id)+'">'+(delArm===x.id?"Tik nog een keer om te verwijderen":"Verwijderen")+'</button></div></div>';
+  };
+}
+/* look samenstellen */
+let LM=null;
+function startLook(x){
+  const eerste=m=>(itemsVan(m,null)[0]||{}).id||null;
+  LM=x?{id:x.id,naam:x.naam,sel:{haar:x.haar||null,makeup:x.makeup||null,acc:x.acc||null},filt:{haar:"",makeup:"",acc:""},fout:""}
+      :{id:null,naam:"",sel:{haar:eerste("haar"),makeup:eerste("makeup"),acc:eerste("acc")},filt:{haar:"",makeup:"",acc:""},fout:""};
+  openSheet(shLookMaak);
+}
+function shLookMaak(){
+  return '<div class="sh-top"><button type="button" class="ghost" data-act="terug">Annuleer</button><h2>'+(LM.id?"Look wijzigen":"Nieuwe look")+'</h2><span></span></div><div class="sh-in">'+
+    '<p class="klein" style="margin:4px 0 0">Veeg elke rij opzij tot je de goede in het midden hebt.</p>'+
+    MAPS.map(([k,n])=>{
+      const mc=catsVan(k),lijst=itemsVan(k,LM.filt[k]||null);
+      if(LM.sel[k]&&!lijst.find(i=>i.id===LM.sel[k])){const it=items.find(i=>i.id===LM.sel[k]);if(it)lijst.unshift(it)}
+      return '<div class="lrij"><div class="lkop"><span class="lbl">'+n+'</span>'+(mc.length>1?'<select data-lf="'+k+'" aria-label="Categorie '+n+'"><option value="">Alle categorieën</option>'+mc.map(c=>'<option value="'+esc(c.id)+'"'+(LM.filt[k]===c.id?" selected":"")+'>'+esc(c.naam)+'</option>').join("")+'</select>':"")+'</div>'+
+      (items.some(i=>i.map===k)?'<div class="lcar" data-lc="'+k+'">'+lijst.map(it=>'<button type="button" class="lsl" data-act="lsl" data-id="'+esc(it.id)+'"><span class="ph">'+img(it.fotos[0],"k")+'</span><span class="tn">'+esc(it.naam)+'</span></button>').join("")+'<button type="button" class="lsl geen" data-act="lsl" data-id=""><span class="ph">Geen</span><span class="tn">&nbsp;</span></button></div>':'<p class="lgeen">Nog geen '+n.toLowerCase()+' in je galerij.</p>')+'</div>';
+    }).join("")+
+    '<label class="lbl" for="in-lnaam">Naam van de look</label><input class="veld" id="in-lnaam" maxlength="60" value="'+esc(LM.naam)+'" placeholder="Bijvoorbeeld: bruiloft Sanne">'+
+    '<p class="err">'+esc(LM.fout)+'</p><button type="button" class="knop vol" data-act="lsave">Look opslaan</button></div>';
+}
+function lcarInit(c){
+  const m=c.dataset.lc,sl=[...c.children];
+  let idx=sl.findIndex(s=>(s.dataset.id||null)===LM.sel[m]);if(idx<0)idx=0;
+  const s=sl[idx];c.scrollLeft=s.offsetLeft-(c.clientWidth-s.offsetWidth)/2;
+  markL(c);
+  let t;c.addEventListener("scroll",()=>{clearTimeout(t);t=setTimeout(()=>markL(c),70)},{passive:true});
+}
+function markL(c){
+  const mid=c.scrollLeft+c.clientWidth/2;let best=null,bd=1e9;
+  for(const s of c.children){const d=Math.abs(s.offsetLeft+s.offsetWidth/2-mid);if(d<bd){bd=d;best=s}}
+  for(const s of c.children)s.classList.toggle("on",s===best);
+  if(LM)LM.sel[c.dataset.lc]=best?(best.dataset.id||null):null;
+}
+function lSave(){
+  LM.naam=$("in-lnaam").value.trim();
+  if(!LM.sel.haar&&!LM.sel.makeup&&!LM.sel.acc){LM.fout="Kies minstens één ding voor je look.";return herteken()}
+  const oud=LM.id&&looks.find(l=>l.id===LM.id);
+  const o={id:LM.id||newId(),naam:LM.naam||"Look "+(looks.length+(oud?0:1)),haar:LM.sel.haar,makeup:LM.sel.makeup,acc:LM.sel.acc,gemaakt:oud?.gemaakt||Date.now()};
+  setLocal(looks,o);sluitAlles();openSheet(shLook(o.id));render();bewaar("looks",o);
+}
+
+/* instellingen */
+function shInst(){
+  return '<div class="sh-top"><button type="button" class="ghost" data-act="terug">← Terug</button><h2>Instellingen</h2><span></span></div><div class="sh-in">'+
+  '<h2 class="titel">Ander apparaat</h2><p>Wil je Diva ook op een ander apparaat, zoals een iPad? Scan deze code daar met de camera, of kopieer de sleutel en plak hem daar. Je foto\'s blijven versleuteld: alleen jouw gekoppelde apparaten kunnen ze zien.</p>'+
+  '<div class="btns"><button type="button" class="knop zacht" data-act="qr">QR-code tonen</button><button type="button" class="knop zacht" data-act="copy">Kopieer sleutel</button></div><div id="qr-wrap" hidden><div id="qr"></div></div>'+
+  '<p class="warn">Geef deze code of sleutel aan niemand anders: wie hem heeft, kan al je foto\'s zien.</p>'+
+  '<p class="klein" style="margin-top:22px">'+items.length+' items · '+cats.length+' categorieën · '+looks.length+' looks</p></div>';
+}
+
+/* ---------- klikken ---------- */
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-act]");if(!b)return;
+  const a=b.dataset.act,id=b.dataset.id;
+  switch(a){
+    case "tab":toonTab(b.dataset.t);break;
+    case "gmap":gMap=b.dataset.k;gCat=null;gForm=null;gDelArm=false;q="";$("q").value="";try{localStorage.setItem("diva.map",gMap)}catch(_){}renderGalerij();break;
+    case "gcat":gCat=id||null;gForm=null;gDelArm=false;renderGalerij();break;
+    case "gnieuw":gForm={id:null,naam:""};renderGalerij();$("in-gcat")?.focus();break;
+    case "gren":gForm={id:gCat,naam:catNaam(gCat)};renderGalerij();$("in-gcat")?.focus();break;
+    case "gannuleer":gForm=null;renderGalerij();break;
+    case "gdel":{
+      if(itemsVan(gMap,gCat).length){toast("Er staan nog items in deze categorie. Verwijder ze eerst, of zet ze in een andere categorie.",true);break}
+      if(!gDelArm){gDelArm=true;renderGalerij();setTimeout(()=>{if(gDelArm){gDelArm=false;renderGalerij()}},4000);break}
+      const cid=gCat;cats=cats.filter(c=>c.id!==cid);gCat=null;gDelArm=false;renderGalerij();wis("cats",cid);break}
+    case "add":startForm(null);break;
+    case "item":openSheet(shItem(id));break;
+    case "terug":terugSheet();break;
+    case "dwijzig":{const x=items.find(i=>i.id===id);if(x)startForm(x);break}
+    case "ddel":{
+      if(delArm!==id){arm(id);herteken();break}
+      delArm=null;const x=items.find(i=>i.id===id);if(!x)break;
+      items=items.filter(i=>i.id!==id);terugSheet();render();
+      wis("items",id,x.fotos.flatMap(fid=>[fotoPad(fid,"k"),fotoPad(fid,"g")]),"Verwijderen…");break}
+    case "fmap":F.map=b.dataset.k;F.cat=catsVan(F.map).length===1?catsVan(F.map)[0].id:null;F.nieuweCat=!catsVan(F.map).length;F.fout="";syncF();herteken();break;
+    case "fcat":F.cat=id;F.fout="";syncF();herteken();break;
+    case "fnieuwcat":F.nieuweCat=true;syncF();herteken();$("in-fcat")?.focus();break;
+    case "fcatannuleer":F.nieuweCat=false;F.catNaam="";syncF();herteken();break;
+    case "fdel":syncF();F.fotos=F.fotos.filter(f=>f.fid!==b.dataset.fid);herteken();break;
+    case "fkies":if(!F.bezig){syncF();$("in-foto").click()}break;
+    case "fsave":fSave();break;
+    case "smap":S.map=b.dataset.k;S.cat=null;renderSwipen();break;
+    case "scat":S.cat=id||null;renderSwipen();break;
+    case "sstart":case "sopnieuw":sStart();break;
+    case "sanders":S.fase="kies";renderSwipen();break;
+    case "sstop":S.fase=S.hist.length?"eind":"kies";renderSwipen();break;
+    case "swel":sKies(true);break;
+    case "sniet":sKies(false);break;
+    case "sundo":{const h=S.hist.pop();if(!h)break;S.i=h.i;S.fi=0;if(h.wel)S.wel.pop();renderSwipen();break}
+    case "lnieuw":startLook(null);break;
+    case "look":openSheet(shLook(id));break;
+    case "lwijzig":{const x=looks.find(l=>l.id===id);if(x)startLook(x);break}
+    case "ldel":{
+      if(delArm!==id){arm(id);herteken();break}
+      delArm=null;looks=looks.filter(l=>l.id!==id);terugSheet();render();wis("looks",id,[],"Verwijderen…");break}
+    case "lsl":{const c=b.closest(".lcar");c.scrollTo({left:b.offsetLeft-(c.clientWidth-b.offsetWidth)/2,behavior:"smooth"});break}
+    case "lsave":lSave();break;
+    case "inst":openSheet(shInst);break;
+    case "qr":toonQr();break;
+    case "copy":kopieer();break;
+  }
+});
+function syncF(){if(!F)return;const n=$("in-naam"),t=$("in-not"),c=$("in-fcat");if(n)F.naam=n.value;if(t)F.notitie=t.value;if(c)F.catNaam=c.value}
+document.addEventListener("input",e=>{
+  if(e.target.id==="q"){q=e.target.value;gForm=null;renderGalerij()}
+  else if(F&&["in-naam","in-not","in-fcat"].includes(e.target.id))syncF();
+  else if(LM&&e.target.id==="in-lnaam")LM.naam=e.target.value;
+});
+document.addEventListener("change",e=>{
+  const s=e.target.closest("select[data-lf]");if(!s||!LM)return;
+  const k=s.dataset.lf;LM.filt[k]=s.value;LM.naam=$("in-lnaam").value;
+  const l=itemsVan(k,s.value||null);LM.sel[k]=l[0]?l[0].id:null;herteken();
+});
+document.addEventListener("submit",e=>{
+  const f=e.target;
+  if(f.id==="f-gcat"){e.preventDefault();
+    const naam=$("in-gcat").value;
+    if(gForm.id){const c=cats.find(x=>x.id===gForm.id),n=naam.trim().replace(/\s+/g," ");
+      if(!n){$("gcat-err").textContent="Typ een naam.";return}
+      if(catsVan(gMap).some(x=>x.id!==c.id&&x.naam.toLowerCase()===n.toLowerCase())){$("gcat-err").textContent="Die categorie bestaat al.";return}
+      const o={...c,naam:n};setLocal(cats,o);bewaar("cats",o);gForm=null;renderGalerij();return}
+    const r=maakCat(gMap,naam);if(r.fout){$("gcat-err").textContent=r.fout;return}
+    gForm=null;gCat=r.o.id;renderGalerij();return}
+  if(f.id==="f-fcat"){e.preventDefault();syncF();
+    const r=maakCat(F.map,F.catNaam);if(r.fout){F.fout=r.fout;return herteken()}
+    F.cat=r.o.id;F.nieuweCat=false;F.catNaam="";F.fout="";herteken();render();$("in-naam")?.focus();return}
+});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&stapel.length&&$("v-lock").hidden){terugSheet();return}
+  if(tab==="swipen"&&S.fase==="stapel"&&!stapel.length&&!/input|textarea|select/i.test(e.target.tagName)){
+    if(e.key==="ArrowRight"){e.preventDefault();sKies(true)}else if(e.key==="ArrowLeft"){e.preventDefault();sKies(false)}
+  }
+});
+
+/* ---------- melding ---------- */
+let toastT=null;
+function toast(msg,err,blijf){const s=$("status");s.textContent=msg;s.classList.toggle("err",!!err);s.hidden=false;clearTimeout(toastT);if(!blijf)toastT=setTimeout(()=>{s.hidden=true},err?6000:2500)}
+let bezigTekst="Opslaan…";
+
+/* ---------- versleuteling ---------- */
+const enc=new TextEncoder(),dec=new TextDecoder();
+const b64=u=>{const a=u instanceof Uint8Array?u:new Uint8Array(u);let r="";for(let i=0;i<a.length;i+=0x8000)r+=String.fromCharCode.apply(null,a.subarray(i,i+0x8000));return btoa(r)};
+const unb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+const ITER=250000,KEYNAME="diva.sleutel",TOKNAME="diva.token";
+let key=null,meta=null;
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const lsDel=k=>{try{localStorage.removeItem(k)}catch(e){}};
+let idbP=null;
+const idb=()=>idbP||(idbP=new Promise((res,rej)=>{try{const r=indexedDB.open("diva",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}));
+const idbDo=(mode,fn)=>idb().then(d=>new Promise(r=>{try{const t=d.transaction("kv",mode),q=fn(t.objectStore("kv"));t.oncomplete=()=>r(q&&q.result);t.onerror=t.onabort=()=>r(null)}catch(e){r(null)}})).catch(()=>null);
+function idbGet(k){return Promise.race([idbDo("readonly",s=>s.get(k)),new Promise(r=>setTimeout(()=>r(null),1500))])}
+const idbSet=(k,v)=>idbDo("readwrite",s=>s.put(v,k));
+const idbDel=k=>idbDo("readwrite",s=>s.delete(k));
+async function derive(pw,salt,iter){
+  const base=await crypto.subtle.importKey("raw",enc.encode(pw),"PBKDF2",false,["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:iter,hash:"SHA-256"},base,{name:"AES-GCM",length:256},true,["encrypt","decrypt"]);
+}
+async function seal(obj){
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,enc.encode(JSON.stringify(obj)));
+  return {v:1,iv:b64(iv),ct:b64(ct)};
+}
+async function unseal(d,k=key){
+  const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(d.iv)},k,unb64(d.ct));
+  return JSON.parse(dec.decode(pt));
+}
+async function sealBytes(u8){
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},key,u8));
+  const out=new Uint8Array(12+ct.length);out.set(iv);out.set(ct,12);return out;
+}
+async function openBytes(buf){
+  const a=new Uint8Array(buf);
+  return new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:a.slice(0,12)},key,a.slice(12)));
+}
+
+/* ---------- GitHub ---------- */
+const OWNER="jasperhoogstede7-ux",REPO="diva-data",BR="main",FILE="diva.json";
+const API="https://api.github.com/repos/"+OWNER+"/"+REPO;
+let token=null,doc=null,head=null,queue=Promise.resolve(),pending=0;
+const toUrl=t=>t.replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const fromUrl=t=>{t=t.replace(/-/g,"+").replace(/_/g,"/");while(t.length%4)t+="=";return t};
+function gh(path,o={}){
+  return fetch(API+path,{method:o.method||"GET",cache:"no-store",headers:{"Authorization":"Bearer "+token,"Accept":o.accept||"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28",...(o.body?{"Content-Type":"application/json"}:{})},body:o.body?JSON.stringify(o.body):undefined});
+}
+async function ghj(path,o){
+  const r=await gh(path,o);
+  if(r.status===401){const e=new Error("auth");e.auth=true;throw e}
+  if(!r.ok){const e=new Error("http "+r.status);e.status=r.status;throw e}
+  return r.json();
+}
+const leegDoc=()=>({v:1,meta:null,items:{},cats:{},looks:{}});
+async function headSha(){return (await ghj("/git/ref/heads/"+BR)).object.sha}
+async function fetchDoc(){
+  const c=await headSha();
+  const r=await gh("/contents/"+FILE+"?ref="+c,{accept:"application/vnd.github.raw"});
+  if(r.status===404)return {doc:leegDoc(),head:c};
+  if(r.status===401){const e=new Error("auth");e.auth=true;throw e}
+  if(!r.ok)throw new Error("http "+r.status);
+  const d=JSON.parse(await r.text());
+  d.items=d.items||{};d.cats=d.cats||{};d.looks=d.looks||{};
+  return {doc:d,head:c};
+}
+async function metBeperking(lijst,n,fn){const uit=[];let i=0;await Promise.all(Array.from({length:Math.min(n,lijst.length)},async()=>{while(i<lijst.length){const j=i++;uit[j]=await fn(lijst[j])}}));return uit}
+function mutate(fn,files=[],dels=[]){
+  pending++;
+  const run=queue.catch(()=>{}).then(async()=>{
+    const blobs=await metBeperking(files,3,async f=>({path:f.path,sha:(await ghj("/git/blobs",{method:"POST",body:{content:b64(f.bytes),encoding:"base64"}})).sha}));
+    let weg=dels;
+    for(let i=0;i<5;i++){
+      const cur=await fetchDoc();
+      fn(cur.doc);
+      const base=(await ghj("/git/commits/"+cur.head)).tree.sha;
+      const tree=[{path:FILE,mode:"100644",type:"blob",content:JSON.stringify(cur.doc)},...blobs.map(b=>({path:b.path,mode:"100644",type:"blob",sha:b.sha})),...weg.map(p=>({path:p,mode:"100644",type:"blob",sha:null}))];
+      let t;
+      try{t=await ghj("/git/trees",{method:"POST",body:{base_tree:base,tree}})}
+      catch(e){if(weg.length&&e.status===422){weg=[];i--;continue}throw e}
+      const c=await ghj("/git/commits",{method:"POST",body:{message:"diva bijgewerkt",tree:t.sha,parents:[cur.head]}});
+      const r=await gh("/git/refs/heads/"+BR,{method:"PATCH",body:{sha:c.sha,force:false}});
+      if(r.ok){doc=cur.doc;head=c.sha;return true}
+      if(r.status===422||r.status===409)continue;
+      throw new Error("http "+r.status);
+    }
+    throw new Error("conflict");
+  });
+  const klaar=ok=>{pending--;if(pending)toast(bezigTekst,false,true);else if(ok)toast("Opgeslagen")};
+  run.then(()=>klaar(true),()=>klaar(false));
+  queue=run;toast(bezigTekst,false,true);
+  return run;
+}
+async function bewaar(soort,o,files=[],dels=[],tekst){
+  if(!token||!key){toast("Niet verbonden: dit wordt niet bewaard.",true);throw new Error("offline")}
+  bezigTekst=tekst||"Opslaan…";
+  const {id,...data}=o;
+  try{const s=await seal(data);await mutate(d=>{d[soort][id]=s},files,dels)}
+  catch(e){toast("Opslaan lukte niet. Controleer je internet en probeer het opnieuw.",true);throw e}
+}
+async function wis(soort,id,dels=[],tekst){
+  bezigTekst=tekst||"Opslaan…";
+  try{await mutate(d=>{delete d[soort][id]},[],dels)}catch(e){toast("Verwijderen lukte niet.",true)}
+}
+async function decodeMap(m){
+  const res=await Promise.all(Object.entries(m||{}).map(async([id,x])=>{
+    if(x&&x.ct&&x.iv){try{return {id,...(await unseal(x))}}catch(e){return null}}
+    return undefined;
+  }));
+  return {out:res.filter(Boolean),fout:res.filter(r=>r===null).length};
+}
+async function applyDoc(){
+  if(!key||!doc)return;
+  const [a,b,c]=await Promise.all([decodeMap(doc.items),decodeMap(doc.cats),decodeMap(doc.looks)]);
+  items=a.out.map(x=>({...x,fotos:Array.isArray(x.fotos)?x.fotos:[]}));cats=b.out;looks=c.out;
+  const n=a.fout+b.fout+c.fout;if(n)toast(n+(n===1?" item kon":" items konden")+" niet gelezen worden.",true);
+  render();
+  if(stapel.length&&stapel[stapel.length-1]!==shForm&&stapel[stapel.length-1]!==shLookMaak)herteken();
+}
+async function sync(){
+  if(!token||!key||pending)return;
+  try{const h=await headSha();if(h===head||pending)return;const r=await fetchDoc();if(pending)return;doc=r.doc;head=r.head;await applyDoc()}catch(e){}
+}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")sync()});
+setInterval(sync,45000);
+
+/* ---------- koppelen & ontgrendelen ---------- */
+async function koppelcode(){let k="";try{k=key?"."+toUrl(b64(await crypto.subtle.exportKey("raw",key))):""}catch(e){}return token+k}
+async function bewaarKoppel(code){
+  const m=/^([A-Za-z0-9_]+)(?:\.([A-Za-z0-9_-]{20,}))?$/.exec(code.trim());
+  if(!m)return null;
+  if(m[2]){const v=fromUrl(m[2]);lsSet(KEYNAME,v);await idbSet(KEYNAME,v)}
+  return m[1];
+}
+function toonQr(){
+  const w=$("qr-wrap");if(!w)return;w.hidden=!w.hidden;if(w.hidden||$("qr").firstChild)return;
+  koppelcode().then(c=>{
+    const url=location.origin+location.pathname+"#koppel="+c;
+    const go=()=>new QRCode($("qr"),{text:url,width:240,height:240,correctLevel:QRCode.CorrectLevel.L});
+    if(window.QRCode)return go();
+    const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js";sc.onload=go;sc.onerror=()=>{$("qr").textContent="De QR-code kon niet geladen worden."};document.head.appendChild(sc);
+  });
+}
+async function kopieer(){try{await navigator.clipboard.writeText(await koppelcode());toast("Sleutel gekopieerd")}catch(e){toast("Kopiëren lukte niet",true)}}
+function scherm(w){$("v-setup").hidden=w!=="setup";$("v-lock").hidden=w!=="lock";$("main").hidden=w!=="main";$("laad").hidden=w!=="laad"}
+function unlocked(){scherm("main");toonTab(tab);applyDoc()}
+let pin="",stage="unlock",first="",tries=0,tryTimer=null;
+function dots(){const n=Math.max(4,pin.length);$("dots").innerHTML=Array.from({length:n},(_,i)=>'<i'+(i<pin.length?' class="on"':'')+'></i>').join("")}
+function lockText(){
+  const t={unlock:["Ontgrendel Diva","Dit apparaat is nog niet gekoppeld. Typ je cijfercode, of scan de QR-code van een apparaat dat al gekoppeld is."],new1:["Kies een cijfercode","Kies minstens 4 cijfers en tik op ✓. Met deze code worden al je foto's versleuteld."],new2:["Typ de code nog een keer","Zo weten we zeker dat je hem goed hebt."]}[stage];
+  $("h-lock").textContent=t[0];$("lock-uitleg").textContent=t[1];
+  $("k-ok").hidden=stage==="unlock";$("lock-warn").hidden=stage==="unlock";$("b-plak").hidden=stage!=="unlock";
+}
+function showLock(vroeg){scherm("lock");stage=meta||vroeg?"unlock":"new1";pin="";first="";$("lock-err").textContent="";lockText();dots()}
+function fout(msg){$("lock-err").textContent=msg;const d=$("dots");d.classList.remove("shake");void d.offsetWidth;d.classList.add("shake")}
+async function remember(){
+  try{const v=b64(await crypto.subtle.exportKey("raw",key));lsSet(KEYNAME,v);await idbSet(KEYNAME,v)}catch(e){}
+  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+}
+const WITER=20000;
+async function wrapKey(code){
+  const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+  const kw=await derive(code,salt,WITER);
+  const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},kw,await crypto.subtle.exportKey("raw",key));
+  return {salt:b64(salt),iter:WITER,iv:b64(iv),ct:b64(ct)};
+}
+async function openKey(code){
+  const kw=await derive(code,unb64(meta.wrap.salt),meta.wrap.iter);
+  const raw=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(meta.wrap.iv)},kw,unb64(meta.wrap.ct));
+  const k=await crypto.subtle.importKey("raw",raw,{name:"AES-GCM"},true,["encrypt","decrypt"]);
+  await unseal(meta.check,k);return k;
+}
+function tryUnlock(){
+  clearTimeout(tryTimer);
+  if(!meta||key||pin.length<4)return;
+  if(meta.len&&pin.length<meta.len)return;
+  const code=pin,my=++tries;
+  tryTimer=setTimeout(async()=>{
+    let k=null;try{k=await openKey(code)}catch(x){k=null}
+    if(my!==tries||key)return;
+    if(!k){if(code.length>=(meta.len||12)){fout("Deze code klopt niet.");pin="";dots()}else $("lock-err").textContent="Klopt nog niet.";return}
+    key=k;pin="";dots();$("lock-err").textContent="";remember();unlocked();
+  },meta.len&&pin.length===meta.len?0:120);
+}
+async function nieuweCode(){
+  if(stage==="new1"){if(pin.length<4)return fout("Kies minstens 4 cijfers.");first=pin;pin="";stage="new2";$("lock-err").textContent="";lockText();dots();return}
+  if(pin!==first){stage="new1";pin="";first="";lockText();dots();return fout("De twee codes zijn niet hetzelfde. Begin opnieuw.")}
+  $("lock-err").textContent="Even bezig…";
+  try{
+    key=await crypto.subtle.generateKey({name:"AES-GCM",length:256},true,["encrypt","decrypt"]);
+    const m={wrap:await wrapKey(pin),len:pin.length,check:await seal({ok:"diva"})};
+    bezigTekst="Instellen…";
+    await mutate(d=>{if(d.meta)throw new Error("bestaat");d.meta=m});meta=m;
+  }catch(x){key=null;if(x.message==="bestaat"){location.reload();return}return fout("Dat lukte niet. Controleer je verbinding en probeer het opnieuw.")}
+  remember();pin="";first="";$("lock-err").textContent="";unlocked();
+}
+function press(k){
+  if($("v-lock").hidden)return;
+  if(k==="del"){pin=pin.slice(0,-1);$("lock-err").textContent=""}
+  else if(k==="ok"){if(stage!=="unlock")nieuweCode();return}
+  else if(/^[0-9]$/.test(k)&&pin.length<12){pin+=k;if(stage==="unlock"&&!meta?.len)$("lock-err").textContent=""}
+  dots();if(stage==="unlock")tryUnlock();
+}
+$("pad").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(b)press(b.dataset.k)});
+document.addEventListener("keydown",e=>{
+  if($("v-lock").hidden)return;
+  if(/^[0-9]$/.test(e.key))press(e.key);else if(e.key==="Backspace")press("del");else if(e.key==="Enter")press("ok");
+});
+const losseApp=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+function showSetup(msg){
+  scherm("setup");$("setup-err").textContent=msg||"";
+  $("setup-uitleg").textContent=losseApp()?"Plak hier je sleutel. Die vind je in Diva in Safari: Instellingen › Kopieer sleutel.":"Plak hier je sleutel. Dat hoeft maar één keer per apparaat.";
+}
+$("f-setup").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const raw=$("in-token").value.trim();if(!raw)return;
+  const t=(/^([A-Za-z0-9_]+)/.exec(raw)||[])[1];if(!t){$("setup-err").textContent="Dit lijkt geen sleutel. Controleer hem en probeer het opnieuw.";return}
+  $("setup-err").textContent="Even controleren…";token=t;
+  try{await fetchDoc()}catch(x){token=null;$("setup-err").textContent=x.auth||x.status===403||x.status===404?"Deze sleutel werkt niet. Controleer hem en probeer het opnieuw.":"Geen verbinding. Probeer het opnieuw.";return}
+  await bewaarKoppel(raw);lsSet(TOKNAME,t);await idbSet(TOKNAME,t);$("in-token").value="";start();
+});
+$("b-plak").addEventListener("click",()=>{showSetup();$("in-token").focus()});
+async function start(){
+  scherm("laad");
+  if(location.hash.startsWith("#koppel=")){
+    const t=await bewaarKoppel(decodeURIComponent(location.hash.slice(8)));
+    if(t){lsSet(TOKNAME,t);await idbSet(TOKNAME,t)}
+    history.replaceState(null,"",location.pathname+location.search);
+  }
+  token=lsGet(TOKNAME)||await idbGet(TOKNAME);
+  if(!window.crypto?.subtle){$("laad").textContent="Deze browser kan niet versleutelen. Open Diva in Safari.";return}
+  if(!token)return showSetup();
+  const stored=lsGet(KEYNAME)||await idbGet(KEYNAME);
+  try{const r=await fetchDoc();doc=r.doc;head=r.head;meta=doc.meta||null}
+  catch(e){
+    if(e.auth||e.status===403||e.status===404){lsDel(TOKNAME);idbDel(TOKNAME);token=null;return showSetup("Deze sleutel werkt niet (meer). Plak een nieuwe.")}
+    $("laad").textContent="Diva kon niet geladen worden. Controleer je internet en open de app opnieuw.";return;
+  }
+  if(meta&&stored){
+    try{key=await crypto.subtle.importKey("raw",unb64(stored),{name:"AES-GCM"},true,["encrypt","decrypt"]);await unseal(meta.check);return unlocked()}
+    catch(e){key=null;lsDel(KEYNAME);idbDel(KEYNAME)}
+  }
+  showLock(false);
+}
+try{navigator.serviceWorker&&navigator.serviceWorker.register("sw.js")}catch(e){}
+start();
+}
+</script>
+</body>
+</html>
