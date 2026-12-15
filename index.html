@@ -105,7 +105,7 @@ nav.tabs button.on{color:var(--acc);font-weight:700}
 .sh-top>:last-child{justify-self:end}
 .sh-in{max-width:640px;margin:0 auto;padding:6px max(18px,env(safe-area-inset-right,0px)) calc(40px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px))}
 /* detail */
-.car{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:26px;scrollbar-width:none;box-shadow:var(--sh)}
+.car{max-width:460px;margin:0 auto;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:26px;scrollbar-width:none;box-shadow:var(--sh)}
 .car::-webkit-scrollbar{display:none}
 .car .ph{flex:0 0 100%;scroll-snap-align:start;border-radius:0}
 .dots{display:flex;justify-content:center;gap:6px;margin-top:10px}
@@ -147,15 +147,15 @@ nav.tabs button.on{color:var(--acc);font-weight:700}
 .lkop{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .lkop .lbl{margin:0}
 .lkop select{font:inherit;font-size:14px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:20px;height:40px;padding:0 12px;max-width:60%}
-.lcar{position:relative;display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 28%;margin:0 -18px;scrollbar-width:none}
+.lcar{position:relative;display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px calc(50% + 18px - min(23vw,110px));margin:0 -18px;scrollbar-width:none}
 .lcar::-webkit-scrollbar{display:none}
-.lsl{flex:0 0 44%;scroll-snap-align:center;display:flex;flex-direction:column;gap:6px;text-align:left;opacity:.5;transform:scale(.9);transition:opacity .2s,transform .2s}
+.lsl{flex:0 0 min(46vw,220px);scroll-snap-align:center;display:flex;flex-direction:column;gap:6px;text-align:left;opacity:.5;transform:scale(.9);transition:opacity .2s,transform .2s}
 .lsl.on{opacity:1;transform:none}
 .lsl .ph{aspect-ratio:1/1}
 .lsl.geen .ph{display:grid;place-items:center;color:var(--mut);background:var(--soft)!important;font-weight:500}
 .lsl .tn{text-align:center}
 .lgeen{color:var(--mut);font-size:14px;background:var(--card);border-radius:16px;padding:14px;margin-top:8px}
-.lview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.lview{max-width:520px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
 .lview>div:first-child{grid-column:1/-1}
 .lview>div:first-child .ph{aspect-ratio:4/3}
 .lview .lbl{margin:0 0 6px;font-size:13px;color:var(--mut);font-weight:500}
