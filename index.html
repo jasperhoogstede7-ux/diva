@@ -369,7 +369,7 @@ function renderSwipen(){
     const wel=S.wel.map(id=>items.find(x=>x.id===id)).filter(Boolean);
     h='<div class="kop"><h1 class="titel">Jouw keuze</h1></div><p class="uitleg">'+(wel.length?"Dit vond je mooi"+(S.map==="alles"?"":" uit "+esc(S.cat?catNaam(S.cat):mapNaam(S.map)))+": "+(wel.length===1?"1 van de ":wel.length+" van de ")+S.lijst.length+".":"Je hebt niets naar rechts geveegd.")+'</p>'+
       (wel.length?'<div class="grid">'+wel.map(x=>tile(x,S.map==="alles")).join("")+'</div>':"")+
-      '<div class="btns"><button type="button" class="knop" data-act="sopnieuw">Nog een keer</button><button type="button" class="knop zacht" data-act="sanders">Iets anders kiezen</button></div>';
+      '<div class="btns">'+(wel.length?'<button type="button" class="knop vol" data-act="slook">Maak een look hiervan</button>':"")+'<button type="button" class="knop zacht" data-act="sopnieuw">Nog een keer</button><button type="button" class="knop zacht" data-act="sanders">Iets anders kiezen</button></div>';
   }
   el.innerHTML=h;hydrate(el);
   if(S.fase==="stapel")koppelSwipe();
@@ -561,20 +561,22 @@ function shLook(id){
 }
 /* look samenstellen */
 let LM=null;
-function startLook(x){
-  const eerste=m=>(itemsVan(m,null)[0]||{}).id||null;
+function startLook(x,beperk){
+  const mag=it=>!beperk||beperk.includes(it.id);
+  const eerste=m=>(itemsVan(m,null).filter(mag)[0]||{}).id||null;
   LM=x?{id:x.id,naam:x.naam,sel:{haar:x.haar||null,makeup:x.makeup||null,acc:x.acc||null},filt:{haar:"",makeup:"",acc:""},fout:""}
       :{id:null,naam:"",sel:{haar:eerste("haar"),makeup:eerste("makeup"),acc:eerste("acc")},filt:{haar:"",makeup:"",acc:""},fout:""};
+  LM.beperk=beperk||null;
   openSheet(shLookMaak);
 }
 function shLookMaak(){
   return '<div class="sh-top"><button type="button" class="ghost" data-act="terug">Annuleer</button><h2>'+(LM.id?"Look wijzigen":"Nieuwe look")+'</h2><span></span></div><div class="sh-in">'+
-    '<p class="klein" style="margin:4px 0 0">Veeg elke rij opzij tot je de goede in het midden hebt.</p>'+
+    '<p class="klein" style="margin:4px 0 0">'+(LM.beperk?"Je kiest uit wat je net naar rechts hebt geveegd. ":"")+'Veeg elke rij opzij tot je de goede in het midden hebt.</p>'+
     MAPS.map(([k,n])=>{
-      const mc=catsVan(k),lijst=itemsVan(k,LM.filt[k]||null);
+      const mc=LM.beperk?[]:catsVan(k),lijst=itemsVan(k,LM.filt[k]||null).filter(it=>!LM.beperk||LM.beperk.includes(it.id));
       if(LM.sel[k]&&!lijst.find(i=>i.id===LM.sel[k])){const it=items.find(i=>i.id===LM.sel[k]);if(it)lijst.unshift(it)}
       return '<div class="lrij"><div class="lkop"><span class="lbl">'+n+'</span>'+(mc.length>1?'<select data-lf="'+k+'" aria-label="Categorie '+n+'"><option value="">Alle categorieën</option>'+mc.map(c=>'<option value="'+esc(c.id)+'"'+(LM.filt[k]===c.id?" selected":"")+'>'+esc(c.naam)+'</option>').join("")+'</select>':"")+'</div>'+
-      (items.some(i=>i.map===k)?'<div class="lcar" data-lc="'+k+'">'+lijst.map(it=>'<button type="button" class="lsl" data-act="lsl" data-id="'+esc(it.id)+'"><span class="ph">'+img(it.fotos[0],"k")+'</span><span class="tn">'+esc(it.naam)+'</span></button>').join("")+'<button type="button" class="lsl geen" data-act="lsl" data-id=""><span class="ph">Geen</span><span class="tn">&nbsp;</span></button></div>':'<p class="lgeen">Nog geen '+n.toLowerCase()+' in je galerij.</p>')+'</div>';
+      (LM.beperk&&!lijst.length?'<p class="lgeen">Je hebt geen '+n.toLowerCase()+' naar rechts geveegd.</p>':items.some(i=>i.map===k)?'<div class="lcar" data-lc="'+k+'">'+lijst.map(it=>'<button type="button" class="lsl" data-act="lsl" data-id="'+esc(it.id)+'"><span class="ph">'+img(it.fotos[0],"k")+'</span><span class="tn">'+esc(it.naam)+'</span></button>').join("")+'<button type="button" class="lsl geen" data-act="lsl" data-id=""><span class="ph">Geen</span><span class="tn">&nbsp;</span></button></div>':'<p class="lgeen">Nog geen '+n.toLowerCase()+' in je galerij.</p>')+'</div>';
     }).join("")+
     '<label class="lbl" for="in-lnaam">Naam van de look</label><input class="veld" id="in-lnaam" maxlength="60" value="'+esc(LM.naam)+'" placeholder="Bijvoorbeeld: bruiloft Sanne">'+
     '<p class="err">'+esc(LM.fout)+'</p><button type="button" class="knop vol" data-act="lsave">Look opslaan</button></div>';
@@ -597,7 +599,7 @@ function lSave(){
   if(!LM.sel.haar&&!LM.sel.makeup&&!LM.sel.acc){LM.fout="Kies minstens één ding voor je look.";return herteken()}
   const oud=LM.id&&looks.find(l=>l.id===LM.id);
   const o={id:LM.id||newId(),naam:LM.naam||"Look "+(looks.length+(oud?0:1)),haar:LM.sel.haar,makeup:LM.sel.makeup,acc:LM.sel.acc,gemaakt:oud?.gemaakt||Date.now()};
-  setLocal(looks,o);sluitAlles();openSheet(shLook(o.id));render();bewaar("looks",o);
+  const vanSwipe=!!LM.beperk;setLocal(looks,o);sluitAlles();render();if(vanSwipe)toonTab("looks");openSheet(shLook(o.id));bewaar("looks",o);
 }
 
 /* instellingen */
@@ -643,6 +645,7 @@ document.addEventListener("click",e=>{
     case "smap":S.map=b.dataset.k;S.cat=null;renderSwipen();break;
     case "scat":S.cat=id||null;renderSwipen();break;
     case "sstart":case "sopnieuw":sStart();break;
+    case "slook":startLook(null,S.wel.slice());break;
     case "sanders":S.fase="kies";renderSwipen();break;
     case "sstop":S.fase=S.hist.length?"eind":"kies";renderSwipen();break;
     case "swel":sKies(true);break;
