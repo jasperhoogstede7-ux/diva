@@ -1476,9 +1476,9 @@ function mutate(fn,files=[],dels=[]){
     }
     throw new Error("conflict");
   });
-  const klaar=ok=>{pending--;if(pending)toast(bezigTekst,false,true);else if(ok)toast("Opgeslagen")};
+  const klaar=()=>{pending--};
   run.then(()=>klaar(true),()=>klaar(false));
-  queue=run;toast(bezigTekst,false,true);
+  queue=run;
   return run;
 }
 async function bewaar(soort,o,files=[],dels=[],tekst){
