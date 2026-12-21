@@ -129,7 +129,8 @@ nav.tabs button.on{color:var(--acc);font-weight:700}
 .badge{position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:15px;background:rgba(255,255,255,.92);color:var(--acc);display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.12)}
 .fk .badge{top:auto;bottom:6px;right:6px;width:26px;height:26px}
 .fk button.pot{right:auto;left:6px;color:var(--acc)}
-.car button.ph{cursor:zoom-in;width:100%}
+.ph-groot{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:zoom-in}
+.pot-foto{position:absolute;right:12px;bottom:12px;z-index:1;width:44px;height:44px;border-radius:22px;background:rgba(255,255,255,.94);color:var(--acc);display:grid;place-items:center;box-shadow:0 1px 6px rgba(0,0,0,.18)}
 .kijk{position:fixed;inset:0;background:#161113;display:flex;flex-direction:column}
 .kj-top{display:flex;justify-content:space-between;align-items:center;padding:max(10px,env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) 8px max(10px,env(safe-area-inset-left,0px))}
 .kj-top .ghost{color:#fff;font-weight:600}
@@ -549,7 +550,7 @@ function shItem(id){
   const f=()=>{
     const x=items.find(i=>i.id===id);if(!x)return '<div class="sh-top"><button type="button" class="ghost" data-act="terug">← Terug</button><span></span><span></span></div><div class="sh-in"><p class="leeg">Dit item bestaat niet meer.</p></div>';
     return '<div class="sh-top"><button type="button" class="ghost" data-act="terug">← Terug</button><h2>'+esc(mapNaam(x.map))+'</h2><span></span></div>'+
-    '<div class="sh-in"><div class="car" id="car">'+(x.fotos.length?x.fotos.map(fid=>'<button type="button" class="ph" data-act="groot" data-id="'+esc(x.id)+'" data-fid="'+esc(fid)+'" aria-label="'+(isVid(x,fid)?"Video":"Foto")+' groot bekijken">'+groot(x,fid,false)+'</button>').join(""):'<span class="ph"></span>')+'</div>'+
+    '<div class="sh-in"><div class="car" id="car">'+(x.fotos.length?x.fotos.map(fid=>{const s=isVid(x,fid)?"Video":"Foto";return '<span class="ph"><button type="button" class="ph-groot" data-act="groot" data-id="'+esc(x.id)+'" data-fid="'+esc(fid)+'" aria-label="'+s+' groot bekijken">'+groot(x,fid,false)+'</button><button type="button" class="pot-foto" data-act="gpos" data-id="'+esc(x.id)+'" data-fid="'+esc(fid)+'" aria-label="'+s+' in het frame zetten">'+ICON.pot.replace('width="16" height="16"','width="20" height="20"')+'</button></span>'}).join(""):'<span class="ph"></span>')+'</div>'+
     (x.fotos.length>1?'<div class="dots" id="cdots">'+x.fotos.map((_,i)=>'<i'+(i?"":' class="on"')+'></i>').join("")+'</div>':"")+
     '<h2 class="titel det-titel">'+esc(x.naam)+'</h2><p class="meta">'+esc(catNaam(x.cat)+" · "+mediaTel(x))+'</p>'+
     (x.notitie?'<p class="notitie">'+esc(x.notitie)+'</p>':"")+
@@ -560,13 +561,14 @@ function shItem(id){
 
 /* groot bekijken */
 function shGroot(id,fid){
-  return ()=>{
+  const fn=()=>{
     const x=items.find(i=>i.id===id);
     if(!x||!x.fotos.includes(fid))return '<div class="sh-top"><button type="button" class="ghost" data-act="terug">← Terug</button><span></span><span></span></div><div class="sh-in"><p class="leeg">Deze foto bestaat niet meer.</p></div>';
     const v=isVid(x,fid);
     return '<div class="kijk"><div class="kj-top"><button type="button" class="ghost" data-act="terug">Sluiten</button><button type="button" class="ghost" data-act="gpos" data-id="'+esc(id)+'" data-fid="'+esc(fid)+'">Aanpassen</button></div><div class="kj-media">'+
       (v?'<video muted playsinline loop controls preload="none" disablepictureinpicture data-v="'+esc(fid)+'" data-m="'+esc(x.vid[fid])+'"></video>':'<img alt="'+esc(x.naam)+'" data-f="'+esc(fid)+'" data-s="g">')+'</div></div>';
   };
+  fn.groot=true;return fn;
 }
 
 /* foto in het frame zetten */
@@ -629,7 +631,7 @@ function posKlaar(){
   const p={x:Math.round(P.x*10)/10,y:Math.round(P.y*10)/10,z:Math.round(P.z*100)/100,f:1},{bron,id,fid}=P;P=null;
   if(bron==="form"){if(F){F.pos=F.pos||{};F.pos[fid]=p}terugSheet();return}
   const x=items.find(i=>i.id===id);
-  if(stapel[stapel.length-2]&&stapel.length>=2)stapel.pop();
+  if(stapel.length>=2&&stapel[stapel.length-2].groot)stapel.pop();
   terugSheet();
   if(!x)return;
   const o={...x,pos:{...(x.pos||{}),[fid]:p},gewijzigd:Date.now()};
