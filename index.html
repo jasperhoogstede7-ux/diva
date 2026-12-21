@@ -546,8 +546,8 @@ function toonSheet(){
   sh.innerHTML=fn();sh.hidden=false;document.body.classList.add("vast");hydrate(sh);naSheet();
 }
 function herteken(){const sh=$("sheet"),y=sh.scrollTop;toonSheet();sh.scrollTop=y}
-function terugSheet(){const fn=stapel.pop();if(fn===shBew)bewStop();if(fn===shForm)F=null;if(fn===shLookMaak)LM=null;toonSheet();$("sheet").scrollTop=0}
-function sluitAlles(){bewStop();stapel=[];F=null;LM=null;toonSheet()}
+function terugSheet(){const fn=stapel.pop();if(fn===shPos&&P&&P.wacht){const w=P.wacht,id=P.id;P.wacht=null;slaWachtOp(w,id,null)}if(fn===shBew)bewStop();if(fn===shForm)F=null;if(fn===shLookMaak)LM=null;toonSheet();$("sheet").scrollTop=0}
+function sluitAlles(){if(P&&P.wacht){const w=P.wacht;P.wacht=null;slaWachtOp(w,P.id,null)}bewStop();stapel=[];F=null;LM=null;toonSheet()}
 function naSheet(){
   if($("frm"))posInit();
   if($("bw-stage"))bewInit();
@@ -643,17 +643,20 @@ function posInit(){
     else if(e.key==="-"){e.preventDefault();zoom(P.z/1.1,W/2,H/2);pas()}
   });
 }
+function slaWachtOp(w,id,o){
+  w.filesP.then(files=>{const x=o||items.find(i=>i.id===id);if(x)return bewaar("items",x,files,w.dels,w.tekst)}).catch(()=>toast("Opslaan lukte niet. Controleer je internet en probeer het opnieuw.",true));
+}
 function posKlaar(){
   if(!P.f&&!(P.img&&P.img.naturalWidth)){terugSheet();P=null;return}
-  const p={x:Math.round(P.x*10)/10,y:Math.round(P.y*10)/10,z:Math.ceil(P.z*100-1e-6)/100,f:1},{bron,id,fid}=P;P=null;
+  const p={x:Math.round(P.x*10)/10,y:Math.round(P.y*10)/10,z:Math.ceil(P.z*100-1e-6)/100,f:1},{bron,id,fid}=P,wacht=P.wacht;P=null;
   if(bron==="form"){if(F){F.pos=F.pos||{};F.pos[fid]=p}terugSheet();return}
   const x=items.find(i=>i.id===id);
   if(stapel.length>=2&&stapel[stapel.length-2].groot)stapel.pop();
   terugSheet();
-  if(!x)return;
+  if(!x){if(wacht)slaWachtOp(wacht,id,null);return}
   const o={...x,pos:{...(x.pos||{}),[fid]:p},gewijzigd:Date.now()};
   setLocal(items,o);render();herteken();
-  bewaar("items",o).catch(()=>{});
+  if(wacht)slaWachtOp(wacht,id,o);else bewaar("items",o).catch(()=>{});
 }
 
 /* ---------- foto bewerken (zoals Bewerk in Apple Foto's) ---------- */
@@ -1045,18 +1048,20 @@ async function bewToepassen(){
     if(x.pos){o.pos={...x.pos};const p=o.pos[b.fid];delete o.pos[b.fid];if(p&&pos)o.pos[nf]=p;if(!Object.keys(o.pos).length)delete o.pos}
     const blijft=new Set(allePaden(o)),dels=allePaden(x).filter(p=>!blijft.has(p));
     setLocal(items,o);render();
-    (async()=>{
+    // pas opslaan na het frame: dan is het één keer opslaan in plaats van twee
+    const filesP=(async()=>{
       const files=[];
       if(nieuw)for(const [s,u] of Object.entries(nieuw)){const ct=await sealBytes(u);files.push({path:fotoPad(nf,s),bytes:ct});idbSet("f:"+nf+s,ct.buffer)}
-      await bewaar("items",o,files,dels,terug?"Origineel terugzetten…":b.isV?"Video opslaan…":"Foto opslaan…");
-    })().catch(()=>{});
+      return files;
+    })();filesP.catch(()=>{});
+    return naarFrame(b,nf,true,{filesP,dels,tekst:terug?"Origineel terugzetten…":b.isV?"Video opslaan…":"Foto opslaan…"});
   }
   naarFrame(b,nf,true);
 }
-function naarFrame(b,nf,anders){
+function naarFrame(b,nf,anders,wacht){
   stapel.pop();if(B===b)bewStop();
   if(anders&&b.bron!=="form"&&stapel.length&&stapel[stapel.length-1].groot)stapel.pop();
-  startPos(b.bron,b.id,nf);
+  startPos(b.bron,b.id,nf);if(wacht&&P)P.wacht=wacht;
 }
 
 /* toevoegen / wijzigen */
@@ -1452,10 +1457,11 @@ async function metBeperking(lijst,n,fn){const uit=[];let i=0;await Promise.all(A
 function mutate(fn,files=[],dels=[]){
   pending++;
   const run=queue.catch(()=>{}).then(async()=>{
+    const eerste=fetchDoc();eerste.catch(()=>{});
     const blobs=await metBeperking(files,3,async f=>({path:f.path,sha:(await ghj("/git/blobs",{method:"POST",body:{content:b64(f.bytes),encoding:"base64"}})).sha}));
     let weg=dels;
     for(let i=0;i<5;i++){
-      const cur=await fetchDoc();
+      const cur=i===0?await eerste:await fetchDoc();
       fn(cur.doc);
       const base=(await ghj("/git/commits/"+cur.head)).tree.sha;
       const tree=[{path:FILE,mode:"100644",type:"blob",content:JSON.stringify(cur.doc)},...blobs.map(b=>({path:b.path,mode:"100644",type:"blob",sha:b.sha})),...weg.map(p=>({path:p,mode:"100644",type:"blob",sha:null}))];
