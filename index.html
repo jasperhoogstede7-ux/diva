@@ -152,6 +152,8 @@ background-image:linear-gradient(90deg,transparent calc(33.33% - .5px),rgba(255,
 .hk.lo{left:-4px;bottom:-4px;border-width:0 0 4px 4px}.hk.ro{right:-4px;bottom:-4px;border-width:0 4px 4px 0}
 .bew-onder{padding:12px 20px calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:10px}
 .bew-onder p{margin:0;color:#C9BFC1;font-size:13px;text-align:center}
+.frm-wit{position:absolute;background:#fff}
+.bew-knoppen{display:flex;gap:10px}
 .bew-auto{min-height:40px;padding:0 18px;border-radius:20px;background:rgba(255,255,255,.16);color:#fff;font-weight:600;font-size:14px}
 .voortgang{font-size:13px;color:var(--acc2);text-align:center;padding:0 6px;line-height:1.3}
 .bars{position:absolute;top:12px;left:14px;right:14px;display:flex;gap:4px;z-index:2}
@@ -329,7 +331,7 @@ function fotoUrl(fid,s,type){
   })().finally(()=>laden.delete(k)));
   return laden.get(k);
 }
-function zet(img,u){if(img.getAttribute("src")!==u)img.src=u;img.classList.add("ok");autoNaLaden(img)}
+function zet(img,u){if(img.getAttribute("src")!==u)img.src=u;img.classList.add("ok")}
 function vul(img){
   const f=img.dataset.f,s=img.dataset.s;
   if(s==="g"&&urls.has(f+"k"))zet(img,urls.get(f+"k"));
@@ -346,9 +348,9 @@ function hydrate(root){
 }
 /* foto in het frame: x/y = object-position in %, z = zoom (1 = precies vullend) */
 const posVan=(x,fid)=>(x&&x.pos&&x.pos[fid])||null;
-const posCss=p=>"object-position:"+p.x+"% "+p.y+"%;"+(p.z>1?"transform:scale("+p.z+");transform-origin:"+p.x+"% "+p.y+"%":"transform:none");
-const autoPos=new Map();
-function posAttr(fid,p){const q=p||autoPos.get(fid);return q?' style="'+posCss(q)+'"':' data-auto="'+esc(fid)+'"'}
+const posCss=p=>(p.f?"object-fit:contain;background:#fff;":"")+"object-position:"+p.x+"% "+p.y+"%;"+(p.z>1?"transform:scale("+p.z+");transform-origin:"+p.x+"% "+p.y+"%":"transform:none");
+const HEEL={x:50,y:50,z:1,f:1};
+function posAttr(fid,p){return ' style="'+posCss(p||HEEL)+'"'}
 const img=(fid,s,p)=>fid?'<img alt="" data-f="'+esc(fid)+'" data-s="'+s+'"'+posAttr(fid,p)+'>':"";
 // zoekt automatisch waar het om gaat (huid, details, kleur) en zet dat in het midden van een 4:5-frame
 function berekenPos(bron){
@@ -378,16 +380,7 @@ function berekenPos(bron){
   }
   return {x:w-cw>=1?Math.round(bx/(w-cw)*1000)/10:50,y:h-ch>=1?Math.round(by/(h-ch)*1000)/10:50,z:1};
 }
-async function posVanBlob(blob){
-  const u=URL.createObjectURL(blob);
-  try{const im=new Image();im.src=u;await im.decode();return berekenPos(im)}catch(e){return {x:50,y:50,z:1}}finally{URL.revokeObjectURL(u)}
-}
-function pasAuto(fid){const p=autoPos.get(fid);document.querySelectorAll("[data-auto]").forEach(el=>{if(el.dataset.auto===fid){el.setAttribute("style",posCss(p));el.removeAttribute("data-auto")}})}
-function autoNaLaden(img){
-  const f=img.dataset.auto;if(!f)return;
-  const doe=()=>{if(!autoPos.has(f))autoPos.set(f,berekenPos(img));pasAuto(f)};
-  if(img.complete&&img.naturalWidth)doe();else img.addEventListener("load",doe,{once:true});
-}
+
 const isVid=(x,fid)=>!!(x&&x.vid&&x.vid[fid]);
 const BADGE='<span class="badge" aria-label="Video"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l14 8-14 8z"></path></svg></span>';
 const mini=(x,fid)=>fid?img(fid,"k",posVan(x,fid))+(isVid(x,fid)?BADGE:""):"";
@@ -582,32 +575,33 @@ function startPos(bron,id,fid){
   const x=bron==="form"?null:items.find(i=>i.id===id);
   const p=bron==="form"?(F&&F.pos&&F.pos[fid]):posVan(x,fid);
   const isV=bron==="form"?!!(F.fotos.find(f=>f.fid===fid)||{}).mime:isVid(x,fid);
-  const q=p||autoPos.get(fid);
-  P={bron,id,fid,isV,x:q?q.x:50,y:q?q.y:50,z:q?q.z:1,auto:!q};
+  const q=p||HEEL;
+  P={bron,id,fid,isV,x:q.x,y:q.y,z:q.z,f:!!q.f};
   openSheet(shPos);
 }
 function shPos(){
   return '<div class="kijk bew"><div class="kj-top"><button type="button" class="ghost" data-act="terug">Annuleer</button><b class="bew-t">'+(P.isV?"Video":"Foto")+' in het frame</b><button type="button" class="ghost geel" data-act="posok">Klaar</button></div>'+
-  '<div class="bew-stage" id="stage" tabindex="0" aria-label="Uitsnede. Verschuif met de pijltjestoetsen, zoom met plus en min."><img alt="" id="frm-img"><div class="frm" id="frm"><i class="hk lb"></i><i class="hk rb"></i><i class="hk lo"></i><i class="hk ro"></i></div></div>'+
-  '<div class="bew-onder"><button type="button" class="bew-auto" data-act="posauto">Automatisch</button><p>Sleep de foto in het raster. Knijp met twee vingers om in of uit te zoomen.</p></div></div>';
+  '<div class="bew-stage" id="stage" tabindex="0" aria-label="Uitsnede. Verschuif met de pijltjestoetsen, zoom met plus en min."><div class="frm-wit" id="frm-wit"></div><img alt="" id="frm-img"><div class="frm" id="frm"><i class="hk lb"></i><i class="hk rb"></i><i class="hk lo"></i><i class="hk ro"></i></div></div>'+
+  '<div class="bew-onder"><div class="bew-knoppen"><button type="button" class="bew-auto" data-act="posheel">Hele foto</button><button type="button" class="bew-auto" data-act="posauto">Automatisch</button></div><p>Sleep de foto in het raster. Knijp met twee vingers om in of uit te zoomen.</p></div></div>';
 }
 function posInit(){
-  const st=$("stage"),fr=$("frm"),im=$("frm-img");if(!st||!P)return;
+  const st=$("stage"),fr=$("frm"),im=$("frm-img"),wit=$("frm-wit");if(!st||!P)return;
   let W=1,H=1,L=0,T=0;
-  const indeel=()=>{const sw=st.clientWidth,sh=st.clientHeight;W=Math.max(40,Math.min(sw-40,(sh-40)*.8));H=W/.8;L=(sw-W)/2;T=(sh-H)/2;fr.style.cssText="left:"+L+"px;top:"+T+"px;width:"+W+"px;height:"+H+"px"};
-  const maat=()=>{const iw=im.naturalWidth||W,ih=im.naturalHeight||H,s=Math.max(W/iw,H/ih);return {Dw:iw*s*P.z,Dh:ih*s*P.z}};
+  const indeel=()=>{const sw=st.clientWidth,sh=st.clientHeight;W=Math.max(40,Math.min(sw-40,(sh-40)*.8));H=W/.8;L=(sw-W)/2;T=(sh-H)/2;fr.style.cssText=wit.style.cssText="left:"+L+"px;top:"+T+"px;width:"+W+"px;height:"+H+"px"};
+  const maat=()=>{const iw=im.naturalWidth||W,ih=im.naturalHeight||H,s=Math.min(W/iw,H/ih);return {Dw:iw*s*P.z,Dh:ih*s*P.z}};
+  const vul=()=>{const iw=im.naturalWidth||W,ih=im.naturalHeight||H;return Math.max(W/iw,H/ih)/Math.min(W/iw,H/ih)};
   const pas=()=>{if(!P)return;const m=maat();im.style.cssText="left:"+(L+P.x/100*(W-m.Dw))+"px;top:"+(T+P.y/100*(H-m.Dh))+"px;width:"+m.Dw+"px;height:"+m.Dh+"px"+(im.naturalWidth?"":";opacity:0")};
   const klem=v=>Math.max(0,Math.min(100,v));
-  const schuif=(dx,dy)=>{const m=maat();if(m.Dw-W>.5)P.x=klem(P.x+dx/(W-m.Dw)*100);if(m.Dh-H>.5)P.y=klem(P.y+dy/(H-m.Dh)*100)};
+  const schuif=(dx,dy)=>{const m=maat();if(Math.abs(m.Dw-W)>.5)P.x=klem(P.x+dx/(W-m.Dw)*100);if(Math.abs(m.Dh-H)>.5)P.y=klem(P.y+dy/(H-m.Dh)*100)};
   const zoom=(z2,mx,my)=>{
-    const m=maat();z2=Math.max(1,Math.min(4,z2));
+    const m=maat();z2=Math.max(1,Math.min(Math.max(4,vul()*4),z2));
     const ux=P.x/100+(mx-P.x/100*W)/m.Dw,uy=P.y/100+(my-P.y/100*H)/m.Dh,f=z2/P.z,Dw=m.Dw*f,Dh=m.Dh*f;
     P.z=z2;
     if(Math.abs(W-Dw)>.5)P.x=klem((mx-Dw*ux)/(W-Dw)*100);
     if(Math.abs(H-Dh)>.5)P.y=klem((my-Dh*uy)/(H-Dh)*100);
   };
-  P.pas=pas;P.img=im;
-  im.addEventListener("load",()=>{if(P&&P.auto){const a=berekenPos(im);autoPos.set(P.fid,a);Object.assign(P,a,{auto:false})}pas()});
+  P.pas=pas;P.img=im;P.vul=vul;
+  im.addEventListener("load",()=>{if(P&&!P.f){P.z=Math.round(P.z*vul()*100)/100;P.f=true}pas()});
   fotoUrl(P.fid,P.isV?"k":"g").then(u=>{im.src=u}).catch(()=>{});
   indeel();pas();
   const opnieuw=()=>{if(!document.body.contains(st)){removeEventListener("resize",opnieuw);return}indeel();pas()};
@@ -631,7 +625,8 @@ function posInit(){
   });
 }
 function posKlaar(){
-  const p={x:Math.round(P.x*10)/10,y:Math.round(P.y*10)/10,z:Math.round(P.z*100)/100},{bron,id,fid}=P;P=null;
+  if(!P.f&&!(P.img&&P.img.naturalWidth)){terugSheet();P=null;return}
+  const p={x:Math.round(P.x*10)/10,y:Math.round(P.y*10)/10,z:Math.round(P.z*100)/100,f:1},{bron,id,fid}=P;P=null;
   if(bron==="form"){if(F){F.pos=F.pos||{};F.pos[fid]=p}terugSheet();return}
   const x=items.find(i=>i.id===id);
   if(stapel[stapel.length-2]&&stapel.length>=2)stapel.pop();
@@ -740,13 +735,11 @@ $("in-foto").addEventListener("change",async e=>{
         F.videoBezig=true;F.voortgang="Video verkleinen…";if(open())herteken();
         const r=await verkleinVideo(file,p=>{if(F!==mijnF)return;F.voortgang="Video verkleinen: "+Math.round(p*100)+"%";const el=$("f-voortgang");if(el&&open())el.textContent=F.voortgang});
         urls.set(fid+"k",URL.createObjectURL(r.thumb));urls.set(fid+"v",URL.createObjectURL(r.video));
-        {const a=await posVanBlob(r.thumb);autoPos.set(fid,a);mijnF.pos[fid]=a}
         mijnF.fotos.push({fid,mime:r.mime,nieuw:{k:new Uint8Array(await r.thumb.arrayBuffer()),v:new Uint8Array(await r.video.arrayBuffer())}});
         F.videoBezig=false;
       }else{
         const k=await verklein(file,520,.8),g=await verklein(file,1600,.85);
         urls.set(fid+"k",URL.createObjectURL(k));urls.set(fid+"g",URL.createObjectURL(g));
-        {const a=await posVanBlob(k);autoPos.set(fid,a);mijnF.pos[fid]=a}
         mijnF.fotos.push({fid,nieuw:{k:new Uint8Array(await k.arrayBuffer()),g:new Uint8Array(await g.arrayBuffer())}});
       }
       F.voortgang="Bezig…";if(open())herteken();
@@ -871,7 +864,8 @@ document.addEventListener("click",e=>{
     case "gpos":startPos("item",id,b.dataset.fid);break;
     case "fpos":syncF();startPos("form",null,b.dataset.fid);break;
     case "posok":if(P)posKlaar();break;
-    case "posauto":if(P&&P.img&&P.img.naturalWidth){const a=berekenPos(P.img);autoPos.set(P.fid,a);Object.assign(P,a);P.pas()}break;
+    case "posauto":if(P&&P.img&&P.img.naturalWidth){const a=berekenPos(P.img);Object.assign(P,{x:a.x,y:a.y,z:Math.round(P.vul()*100)/100,f:true});P.pas()}break;
+    case "posheel":if(P&&P.pas){Object.assign(P,HEEL,{f:true});P.pas()}break;
     case "terug":terugSheet();break;
     case "dwijzig":{const x=items.find(i=>i.id===id);if(x)startForm(x);break}
     case "ddel":{
