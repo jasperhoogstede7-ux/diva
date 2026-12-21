@@ -190,8 +190,10 @@ background-image:linear-gradient(90deg,transparent calc(33.33% - .5px),rgba(255,
 .bw-tabs{display:flex;justify-content:center;gap:4px;padding:2px 12px calc(10px + env(safe-area-inset-bottom,0px))}
 .bw-tabs button{min-height:42px;padding:0 14px;border-radius:21px;color:#C9BFC1;font-weight:600;font-size:14px}
 .bw-tabs button.on{color:#FFD60A}
+.kijk :focus-visible{outline:2px solid rgba(255,255,255,.85);outline-offset:2px}
+.kijk :focus:not(:focus-visible){outline:none}
+@media(hover:none){.kijk :focus,.kijk :focus-visible{outline:none}}
 .bw-tag{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.6);color:#fff;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:5px 12px;border-radius:14px;pointer-events:none;z-index:2}
-.bw-mid{display:flex;gap:2px}
 .bw-play{position:absolute;left:14px;bottom:14px;width:40px;height:40px;border-radius:20px;background:rgba(0,0,0,.55);color:#fff;display:grid;place-items:center;z-index:2}
 .bw-bezig{position:absolute;inset:0;background:rgba(22,17,19,.72);display:grid;place-items:center;color:#fff;font-weight:600;z-index:3;text-align:center;padding:20px}
 .voortgang{font-size:13px;color:var(--acc2);text-align:center;padding:0 6px;line-height:1.3}
@@ -816,7 +818,7 @@ function startBew(bron,id,fid){
   openSheet(shBew);
 }
 function shBew(){
-  return '<div class="kijk bew" id="bw"><div class="kj-top"><button type="button" class="ghost" data-act="terug">Annuleer</button><span id="bw-mid"></span><button type="button" class="ghost geel" data-act="bvolg" id="bw-volg">Volgende</button></div>'+
+  return '<div class="kijk bew" id="bw"><div class="kj-top"><button type="button" class="ghost" data-act="terug">Annuleer</button><b class="bew-t">Bewerk</b><button type="button" class="ghost geel" data-act="bvolg" id="bw-volg">Volgende</button></div>'+
   '<div class="bw-stage" id="bw-stage"><canvas id="bw-cv" aria-label="Voorbeeld van de bewerking. Tik erop om te wisselen tussen het origineel en je bewerking."></canvas><span class="bw-tag" id="bw-tag" hidden>Origineel</span>'+
   '<div class="bw-crop" id="bw-crop" hidden><i class="hk lb" data-h="lb"></i><i class="hk rb" data-h="rb"></i><i class="hk lo" data-h="lo"></i><i class="hk ro" data-h="ro"></i><i class="bw-e t" data-h="t"></i><i class="bw-e b" data-h="b"></i><i class="bw-e l" data-h="l"></i><i class="bw-e r" data-h="r"></i></div>'+
   (B.isV?'<button type="button" class="bw-play" data-act="bplay" id="bw-play" aria-label="Pauzeer de video">'+tIcon("pauze",18)+'</button>':'')+
@@ -840,7 +842,6 @@ function bewTeken(){
   cv.style.width=cw+"px";cv.style.height=ch+"px";
   const ov=$("bw-crop");
   if(ov){ov.hidden=!crop||B.verg;if(crop){const c=B.e.c||{x:0,y:0,w:1,h:1},L=(st.clientWidth-cw)/2,T=(st.clientHeight-ch)/2;B.cvR={L,T,w:cw,h:ch};ov.style.cssText="left:"+(L+c.x*cw)+"px;top:"+(T+c.y*ch)+"px;width:"+c.w*cw+"px;height:"+c.h*ch+"px";ov.classList.toggle("vast",B.e.ar!=="vrij")}}
-  const mid=$("bw-mid");if(mid){const toon=!isLeeg(B.e),h=toon?'<span class="bw-mid"><button type="button" class="ghost'+(B.verg?" geel":"")+'" data-act="borig" aria-pressed="'+!!B.verg+'">Origineel</button><button type="button" class="ghost" data-act="balles">'+(B.alArm?"Zeker? Tik nog eens":"Herstel")+'</button></span>':'<b class="bew-t">Bewerk</b>';if(mid.dataset.h!==h){mid.dataset.h=h;mid.innerHTML=h}}
   const tag=$("bw-tag");if(tag)tag.hidden=!B.verg;
 }
 const toolNaam=k=>(TOOLS.find(t=>t[0]===k)||[])[1]||"";
@@ -975,7 +976,7 @@ function bewDraai(){const c=B.e.c;B.e.r=((B.e.r||0)+3)%4;if(c)B.e.c={x:c.y,y:+(1
 function bewSpiegel(){const c=B.e.c;B.e.h=B.e.h?0:1;if((B.e.r||0)%2)B.e.r=(B.e.r+2)%4;B.e.t=-(B.e.t||0)||0;if(c)B.e.c={...c,x:+(1-c.x-c.w).toFixed(4)};bewPaneel();bewPlan()}
 function bewClick(a,b){
   if(!B||B.bezig)return;
-  if(a!=="borig"&&a!=="bplay"&&a!=="balles")B.verg=false;
+  if(a!=="bplay"&&a!=="bvolg")B.verg=false;
   switch(a){
     case "btab":B.tab=b.dataset.k;B.verg=false;bewPaneel();bewPlan();break;
     case "btool":B.tool=b.dataset.k;bewPaneel();break;
@@ -985,8 +986,6 @@ function bewClick(a,b){
     case "bspiegel":bewSpiegel();break;
     case "bherstel":Object.assign(B.e,{r:0,h:0,t:0,c:null,ar:"vrij"});bewPaneel();bewPlan();break;
     case "bar":bewAr(b.dataset.k);break;
-    case "borig":B.verg=!B.verg;bewPlan();break;
-    case "balles":if(!B.alArm){B.alArm=true;clearTimeout(B.alT);B.alT=setTimeout(()=>{if(B){B.alArm=false;bewPlan()}},3000);bewPlan();break}B.alArm=false;B.verg=false;B.e=leegE();bewPaneel();bewPlan();break;
     case "bplay":if(B.vid){if(B.vid.paused){B.vid.play().catch(()=>{});b.innerHTML=tIcon("pauze",18);b.setAttribute("aria-label","Pauzeer de video")}else{B.vid.pause();b.innerHTML=tIcon("play",18);b.setAttribute("aria-label","Speel de video af")}}break;
     case "bvolg":bewToepassen();break;
   }
@@ -994,6 +993,7 @@ function bewClick(a,b){
 function bewBezig(t){const o=$("bw-bezig"),s=$("bw-bezig-t");if(!o)return;o.hidden=!t;if(s&&t)s.textContent=t}
 async function bewToepassen(){
   const b=B;if(!b||b.bezig)return;
+  if(b.verg){b.e=leegE();b.verg=false}
   const E=schoon(b.e),veranderd=vergelijkbaar(b.e)!==b.e0,terug=isLeeg(b.e);
   if(!veranderd||!b.klaar)return naarFrame(b,b.fid,null);
   if(terug&&b.o===b.fid)return naarFrame(b,b.fid,null);
@@ -1307,7 +1307,7 @@ document.addEventListener("click",e=>{
     case "groot":openSheet(shGroot(id,b.dataset.fid));break;
     case "gpos":startBew("item",id,b.dataset.fid);break;
     case "fpos":syncF();startBew("form",null,b.dataset.fid);break;
-    case "btab":case "btool":case "bauto":case "bfil":case "bdraai":case "bspiegel":case "bherstel":case "bar":case "borig":case "balles":case "bplay":case "bvolg":bewClick(a,b);break;
+    case "btab":case "btool":case "bauto":case "bfil":case "bdraai":case "bspiegel":case "bherstel":case "bar":case "bplay":case "bvolg":bewClick(a,b);break;
     case "posok":if(P)posKlaar();break;
     case "terug":terugSheet();break;
     case "dwijzig":{const x=items.find(i=>i.id===id);if(x)startForm(x);break}
